@@ -30,6 +30,7 @@ export default function Home() {
             alt="5ee5"
             width={168}
             height={168}
+            eager
             fetchPriority="high"
             className="size-[168px] shrink-0 border-2 border-accent-text object-cover"
           />

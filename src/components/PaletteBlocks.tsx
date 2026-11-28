@@ -18,8 +18,7 @@ export default function PaletteBlocks() {
         aria-label={`Change theme to ${next.name}`}
         className="flex cursor-pointer gap-1.5"
       >
-        {/* Coloured by the theme's CSS variables, so a saved theme shows
-            correctly from the first paint. */}
+        {/* Coloured by the theme's CSS variables. */}
         {SWATCHES.map((swatch) => (
           <span
             key={swatch}
