@@ -22,7 +22,7 @@ export default function ProjectsPage() {
 
         <div>
           <p className="text-muted">$ ls ~/projects</p>
-          <h1 className="font-display text-[72px] leading-none text-accent-text [text-shadow:0_0_14px_rgb(74_222_128/0.4)]">
+          <h1 className="font-display text-[72px] leading-none text-accent-text glow">
             projects/
           </h1>
         </div>

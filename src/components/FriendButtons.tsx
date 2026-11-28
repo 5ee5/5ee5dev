@@ -2,11 +2,15 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import blinkieImage from "../../public/5ee5.png";
 import { friends } from "@/data/profile";
+import ThemedImage from "@/components/ThemedImage";
 import { copyText } from "@/lib/clipboard";
+import { buttonImages } from "@/lib/theme-images";
+import { useTheme } from "@/lib/use-theme";
 
-const BLINKIE_EMBED = `<a href="https://5ee5.dev" target="_blank"><img src="https://5ee5.dev${blinkieImage.src}" width="88" height="31" alt="5ee5's Blinkie" /></a>`;
+/** The embed snippet, using the button in the theme the visitor is viewing. */
+const blinkieEmbed = (src: string) =>
+  `<a href="https://5ee5.dev" target="_blank"><img src="https://5ee5.dev${src}" width="88" height="31" alt="5ee5's Blinkie" /></a>`;
 
 const blinkieClass =
   "cursor-pointer transition-[transform,filter] select-none hover:-translate-y-[3px] hover:scale-105 hover:brightness-[1.2]";
@@ -30,9 +34,10 @@ function Tip({ text, children }: { text: string; children: React.ReactNode }) {
 /** My own 88x31 button; clicking copies the embed snippet for other sites. */
 function MyBlinkie({ className = "" }: { className?: string }) {
   const [status, setStatus] = useState<"ok" | "fail" | null>(null);
+  const theme = useTheme();
 
   const handleCopy = async () => {
-    const ok = await copyText(BLINKIE_EMBED);
+    const ok = await copyText(blinkieEmbed(buttonImages[theme.name].src));
     setStatus(ok ? "ok" : "fail");
     setTimeout(() => setStatus(null), ok ? 3000 : 2500);
   };
@@ -50,8 +55,8 @@ function MyBlinkie({ className = "" }: { className?: string }) {
         className="cursor-pointer"
       >
         {!status ? (
-          <Image
-            src={blinkieImage}
+          <ThemedImage
+            images={buttonImages}
             width={88}
             height={31}
             alt=""

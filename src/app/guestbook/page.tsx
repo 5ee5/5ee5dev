@@ -29,7 +29,7 @@ export default async function GuestbookPage() {
 
         <div>
           <p className="text-muted">$ cat ~/guestbook</p>
-          <h1 className="font-display text-[72px] leading-none text-accent-text [text-shadow:0_0_14px_rgb(74_222_128/0.4)]">
+          <h1 className="font-display text-[72px] leading-none text-accent-text glow">
             guestbook/
           </h1>
         </div>

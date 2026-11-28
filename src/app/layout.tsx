@@ -1,8 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import profileImage from "../../public/e5.png";
 import blinkieImage from "../../public/5ee5.png";
+import InlineScript from "@/components/InlineScript";
 import SkipLink from "@/components/SkipLink";
 import TabTitleBlink from "@/components/TabTitleBlink";
+import ThemeSync from "@/components/ThemeSync";
+import { themeCss, themeScript } from "@/lib/themes";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
@@ -35,9 +38,19 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`scheme-dark overflow-x-clip ${fontVariables}`}>
+    // The head script sets data-theme on <html> before hydration.
+    <html
+      lang="en"
+      className={`scheme-dark overflow-x-clip ${fontVariables}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <style dangerouslySetInnerHTML={{ __html: themeCss }} />
+        <InlineScript html={themeScript} />
+      </head>
       <body className="min-h-screen overflow-x-clip bg-background text-foreground">
         <SkipLink />
+        <ThemeSync />
         <TabTitleBlink />
         {children}
       </body>

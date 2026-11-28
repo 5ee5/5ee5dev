@@ -34,7 +34,7 @@ export default function BlogPage() {
               [rss]
             </a>
           </p>
-          <h1 className="font-display text-[72px] leading-none text-accent-text [text-shadow:0_0_14px_rgb(74_222_128/0.4)]">
+          <h1 className="font-display text-[72px] leading-none text-accent-text glow">
             blog/
           </h1>
         </div>

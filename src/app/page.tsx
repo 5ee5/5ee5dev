@@ -1,15 +1,15 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import profileImage from "../../public/e5.png";
 import Header from "@/components/Header";
 import CopyButton from "@/components/CopyButton";
 import FriendButtons from "@/components/FriendButtons";
 import ModeLine from "@/components/ModeLine";
 import PaletteBlocks from "@/components/PaletteBlocks";
+import ThemedImage from "@/components/ThemedImage";
 import VisitCounter from "@/components/VisitCounter";
 import Webring from "@/components/Webring";
 import { contacts, hardware, roles, tools } from "@/data/profile";
+import { profileImages } from "@/lib/theme-images";
 
 export const metadata: Metadata = {
   alternates: {
@@ -25,17 +25,17 @@ export default function Home() {
 
       <main id="main" className="layout grid-cols-3 narrow:grid-cols-1">
         <section className="card col-span-2 flex items-center gap-9 p-6 narrow:col-span-1 narrow:flex-col narrow:items-start">
-          <Image
-            src={profileImage}
+          <ThemedImage
+            images={profileImages}
             alt="5ee5"
             width={168}
             height={168}
-            priority
+            fetchPriority="high"
             className="size-[168px] shrink-0 border-2 border-accent-text object-cover"
           />
           <div className="grid gap-2.5">
             <span className="text-muted">$ whoami</span>
-            <h1 className="font-display text-[132px] leading-[0.85] text-accent-text [text-shadow:0_0_18px_rgb(74_222_128/0.45)] narrow:text-[96px]">
+            <h1 className="font-display text-[132px] leading-[0.85] text-accent-text glow-lg narrow:text-[96px]">
               {/* Clip only horizontally, so tall glyphs aren't cut off at
                   this tight line height and the baseline stays put. */}
               <span className="inline-block overflow-x-clip align-baseline whitespace-nowrap motion-safe:animate-type">

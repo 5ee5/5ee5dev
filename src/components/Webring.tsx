@@ -1,10 +1,19 @@
-/** The ring-amajig and Loopback webring widgets, coloured to match the site. */
+"use client";
+
+import { useTheme } from "@/lib/use-theme";
+
+/** The ring-amajig and Loopback webring widgets, coloured to match the theme. */
 export default function Webring({ className = "" }: { className?: string }) {
+  // The widgets take colours in their URLs, so a theme change reloads them.
+  const { colors } = useTheme();
+  const fg = colors["accent-text"].slice(1);
+  const bg = colors.surface.slice(1);
+
   return (
     <div className={`w-full max-w-[400px] ${className}`}>
       <div className="h-[110px]">
         <iframe
-          src="https://ring.pre1ude.dev/ring?url=https://5ee5.dev/&fgcolor=4ADE80&bgcolor=06100A"
+          src={`https://ring.pre1ude.dev/ring?url=https://5ee5.dev/&fgcolor=${fg.toUpperCase()}&bgcolor=${bg.toUpperCase()}`}
           width="230"
           height="100"
           title="ring-amajig webring"
@@ -12,7 +21,7 @@ export default function Webring({ className = "" }: { className?: string }) {
         />
       </div>
       <iframe
-        src="https://ring.5ee5.dev/embed?url=https://5ee5.dev&fgcolor=4ade80&bgcolor=06100a"
+        src={`https://ring.5ee5.dev/embed?url=https://5ee5.dev&fgcolor=${fg}&bgcolor=${bg}`}
         width="280"
         height="88"
         title="Loopback webring"

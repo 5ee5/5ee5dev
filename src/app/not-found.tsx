@@ -17,7 +17,7 @@ export default function NotFound() {
         </Link>
         <section className="card p-6">
           <NotFoundCommand />
-          <h1 className="mb-4 font-display text-[96px] leading-none text-accent-text [text-shadow:0_0_14px_rgb(74_222_128/0.4)]">
+          <h1 className="mb-4 font-display text-[96px] leading-none text-accent-text glow">
             404
           </h1>
           <p className="text-muted">

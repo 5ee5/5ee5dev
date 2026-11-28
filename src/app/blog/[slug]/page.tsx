@@ -50,7 +50,7 @@ export default async function PostPage({ params }: { params: Params }) {
 
         <article className="card min-w-0 p-6">
           <p className="text-muted">$ cat ~/blog/{post.slug}.md</p>
-          <h1 className="mt-2 mb-2 font-display text-[64px] leading-none text-accent-text [text-shadow:0_0_14px_rgb(74_222_128/0.4)]">
+          <h1 className="mt-2 mb-2 font-display text-[64px] leading-none text-accent-text glow">
             {post.title}
           </h1>
           <p className="mb-6 text-[0.85rem] text-muted">
