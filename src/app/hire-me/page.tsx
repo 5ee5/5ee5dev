@@ -31,7 +31,7 @@ export default function HireMePage() {
           <p className="text-muted">$ ./hire-me.sh</p>
           <h1
             id="hero"
-            className="font-display text-[72px] leading-[0.9] text-accent-text [text-shadow:0_0_14px_rgb(74_222_128/0.4)] narrow:text-[56px]"
+            className="font-display text-[72px] leading-[0.9] text-accent-text glow narrow:text-[56px]"
           >
             Have an idea? Let&apos;s build it.
           </h1>

@@ -8,7 +8,8 @@
 @custom-variant narrow (@media (width < 900px));
 
 /* Phosphor-terminal palette. The font variables come from next/font in
-   src/app/fonts.ts, applied as classes on <html>. */
+   src/app/fonts.ts, applied as classes on <html>. This is the default theme;
+   the others live in src/lib/themes.ts, and its first entry must match these. */
 @theme {
   --color-background: #040a06;
   --color-surface: #06100a;
@@ -21,6 +22,13 @@
   --color-muted: #6fbf88;
   --color-header: #071209;
   --color-on-header: #8ff0ad;
+
+  /* The fastfetch colour blocks on the home page. */
+  --color-swatch-1: #052e16;
+  --color-swatch-2: #166534;
+  --color-swatch-3: #22c55e;
+  --color-swatch-4: #4ade80;
+  --color-swatch-5: #bbf7d0;
 
   --font-sans: var(--font-jetbrains), monospace;
   --font-display: var(--font-vt323), monospace;
@@ -85,6 +93,15 @@
 /* A bordered pane, like a tmux split. Padding stays with the caller. */
 @utility card {
   @apply border border-edge bg-surface;
+}
+
+/* Phosphor glow on the big display headings, in the theme's accent. */
+@utility glow {
+  text-shadow: 0 0 14px color-mix(in srgb, var(--color-accent-text) 40%, transparent);
+}
+
+@utility glow-lg {
+  text-shadow: 0 0 18px color-mix(in srgb, var(--color-accent-text) 45%, transparent);
 }
 
 /* The `$ command` line that heads each pane. */

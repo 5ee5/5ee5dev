@@ -58,7 +58,7 @@ export default async function ProjectPage({ params }: { params: Params }) {
 
         <section className="card p-6">
           <p className="text-muted">$ cat ~/projects/{project.slug}/README</p>
-          <h1 className="mt-2 mb-4 font-display text-[64px] leading-none text-accent-text [text-shadow:0_0_14px_rgb(74_222_128/0.4)]">
+          <h1 className="mt-2 mb-4 font-display text-[64px] leading-none text-accent-text glow">
             {project.title}
           </h1>
           <p className="mb-6 text-[1.05rem] leading-[1.7]">
