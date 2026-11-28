@@ -1,6 +1,7 @@
 /**
- * Site themes, picked by clicking the fastfetch colour blocks on the home page.
- * Each one sets every colour token from globals.css, plus the five blocks.
+ * Site themes: an easter egg behind the fastfetch colour blocks on the home
+ * page. A pick lasts until the next full page load and is never saved. Each
+ * theme sets every colour token from globals.css, plus the five blocks.
  * The first is the default, and must match the `@theme` block in globals.css.
  */
 export const THEMES = [
@@ -96,11 +97,6 @@ export type ThemeName = (typeof THEMES)[number]["name"];
 export type Theme = (typeof THEMES)[number];
 
 export const DEFAULT_THEME = THEMES[0];
-export const STORAGE_KEY = "theme";
-
-export function getTheme(name: string | null | undefined): Theme {
-  return THEMES.find((t) => t.name === name) ?? DEFAULT_THEME;
-}
 
 /**
  * The colour overrides for every theme but the default, which @theme already
@@ -120,15 +116,3 @@ export const themeCss = [
   }),
 ].join("");
 
-const headers = Object.fromEntries(
-  THEMES.slice(1).map((t) => [t.name, t.colors.header])
-);
-
-/**
- * Runs while <head> is parsed, before anything paints, so a saved theme never
- * flashes green first. Unknown names are ignored. The favicon path must match
- * favicon() in theme-images.ts.
- */
-export const themeScript = `(function(){try{var t=localStorage.getItem(${JSON.stringify(
-  STORAGE_KEY
-)}),h=${JSON.stringify(headers)};if(h.hasOwnProperty(t)){document.documentElement.setAttribute("data-theme",t);var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",h[t]);document.querySelectorAll('link[rel~="icon"]').forEach(function(l){l.setAttribute("href","/e5-"+t+".ico")})}}catch(e){}})()`;
