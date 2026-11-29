@@ -67,17 +67,17 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "dungeon-crawler",
-    title: "Dungeon Crawler",
+    slug: "platformer",
+    title: "Platformer",
     description:
-      "A C++ ncurses dungeon crawler with procedural floors, turn-based combat, and loot.",
-    tech: ["C++", "ncurses"],
-    github: "https://github.com/5ee5/Dungeon-Crawler",
+      "A small 2D platformer in Rust with tuned movement, 40 levels built in LDtk, and sound synthesized in code.",
+    tech: ["Rust", "macroquad", "LDtk"],
+    github: "https://github.com/5ee5/platformer",
     highlights: [
-      "Procedurally generated floors",
-      "Turn-based combat",
-      "Loot system",
-      "ncurses terminal interface",
+      "Coyote time, jump buffering and variable jump height, with swept tile collision so nothing clips through walls",
+      "40 levels with stompable walkers, spiked enemies, flyers, moving platforms and checkpoints",
+      "Tests replay the real player physics to prove every level can be finished with every coin",
+      "All sound effects and music are synthesized at startup, with no audio files",
     ],
   },
 ];
