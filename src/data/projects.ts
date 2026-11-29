@@ -53,20 +53,6 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "esp32-snake",
-    title: "ESP32 Snake",
-    description:
-      "A self-playing Snake for an ESP32-C3 with a tiny 72x40 OLED. It never crashes and fills the whole board.",
-    tech: ["C++", "ESP32-C3", "PlatformIO", "SSD1306"],
-    github: "https://github.com/5ee5/esp32-snake",
-    highlights: [
-      "Follows a Hamiltonian cycle, so the snake can never run into itself",
-      "The cycle changes shape each step, with shortcuts that stay safe, to fill the board in about 9 minutes",
-      "Best time is saved in flash and survives reboots",
-      "A desktop simulator runs the real game logic over hundreds of games to catch collisions and stalls",
-    ],
-  },
-  {
     slug: "platformer",
     title: "Platformer",
     description:
@@ -78,6 +64,20 @@ export const projects: Project[] = [
       "40 levels with stompable walkers, spiked enemies, flyers, moving platforms and checkpoints",
       "Tests replay the real player physics to prove every level can be finished with every coin",
       "All sound effects and music are synthesized at startup, with no audio files",
+    ],
+  },
+  {
+    slug: "esp32-snake",
+    title: "ESP32 Snake",
+    description:
+      "A self-playing Snake for an ESP32-C3 with a tiny 72x40 OLED. It never crashes and fills the whole board.",
+    tech: ["C++", "ESP32-C3", "PlatformIO", "SSD1306"],
+    github: "https://github.com/5ee5/esp32-snake",
+    highlights: [
+      "Follows a Hamiltonian cycle, so the snake can never run into itself",
+      "The cycle changes shape each step, with shortcuts that stay safe, to fill the board in about 9 minutes",
+      "Best time is saved in flash and survives reboots",
+      "A desktop simulator runs the real game logic over hundreds of games to catch collisions and stalls",
     ],
   },
 ];
