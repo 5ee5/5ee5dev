@@ -67,17 +67,31 @@ export const projects: Project[] = [
     ],
   },
   {
-    slug: "esp32-snake",
-    title: "ESP32 Snake",
+    slug: "viper",
+    title: "Viper",
     description:
-      "A self-playing Snake for an ESP32-C3 with a tiny 72x40 OLED. It never crashes and fills the whole board.",
-    tech: ["C++", "ESP32-C3", "PlatformIO", "SSD1306"],
-    github: "https://github.com/5ee5/esp32-snake",
+      "Snake in Rust, laid as a Roman floor mosaic, with sound and music synthesized in code.",
+    tech: ["Rust", "macroquad"],
+    github: "https://github.com/5ee5/viper",
     highlights: [
-      "Follows a Hamiltonian cycle, so the snake can never run into itself",
-      "The cycle changes shape each step, with shortcuts that stay safe, to fill the board in about 9 minutes",
-      "Best time is saved in flash and survives reboots",
-      "A desktop simulator runs the real game logic over hundreds of games to catch collisions and stalls",
+      "Every cell is a marble stone set in grout, and the serpent slips under a brick meander border to wrap",
+      "Eight pickups from egg to laurel wreath, worth 1 to 15 points, with speed rising as you score",
+      "A two-turn input queue on its own clock, so quick turns never fold the snake back onto itself",
+      "Lyre, aulos, frame drum and sistrum music in D Dorian, all synthesized at startup with no audio files",
+    ],
+  },
+  {
+    slug: "stackfall",
+    title: "Stackfall",
+    description:
+      "A falling-block puzzle game in Rust set in a container port, where a gantry crane carries each piece.",
+    tech: ["Rust", "macroquad"],
+    github: "https://github.com/5ee5/stackfall",
+    highlights: [
+      "SRS rotation with wall kicks, a 7-bag randomizer, lock delay and tuned DAS/ARR",
+      "Hold slot, 5-piece next queue and a ghost piece, with combo and back-to-back scoring",
+      "A sea-shanty soundtrack and dockside sound effects, all synthesized in code",
+      "Game logic is separate from rendering and unit tested",
     ],
   },
 ];
