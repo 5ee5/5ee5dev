@@ -10,6 +10,8 @@ export const metadata: Metadata = {
   title: "Hire Me",
   description,
   alternates: { canonical: "/hire-me" },
+  // Hidden: off the nav and sitemap, still reachable by direct link.
+  robots: { index: false },
   openGraph: {
     title: "Hire Me | 5ee5.dev",
     description,
