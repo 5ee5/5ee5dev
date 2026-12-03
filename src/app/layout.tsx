@@ -3,6 +3,7 @@ import profileImage from "../../public/e5.png";
 import blinkieImage from "../../public/5ee5.png";
 import SkipLink from "@/components/SkipLink";
 import TabTitleBlink from "@/components/TabTitleBlink";
+import TerminalRain from "@/components/TerminalRain";
 import { themeCss } from "@/lib/themes";
 import { fontVariables } from "./fonts";
 import "./globals.css";
@@ -44,6 +45,7 @@ export default function RootLayout({
         <SkipLink />
         <TabTitleBlink />
         {children}
+        <TerminalRain />
       </body>
     </html>
   );
