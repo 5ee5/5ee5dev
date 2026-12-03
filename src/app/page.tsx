@@ -4,6 +4,7 @@ import Header from "@/components/Header";
 import CopyButton from "@/components/CopyButton";
 import FriendButtons from "@/components/FriendButtons";
 import ModeLine from "@/components/ModeLine";
+import RainToggle from "@/components/RainToggle";
 import PaletteBlocks from "@/components/PaletteBlocks";
 import ThemedImage from "@/components/ThemedImage";
 import VisitCounter from "@/components/VisitCounter";
@@ -104,7 +105,10 @@ export default function Home() {
       </main>
 
       <footer className="mx-auto flex w-full max-w-[1200px] justify-between gap-4 border-t border-edge px-8 py-3 text-[13px] text-muted narrow:px-4">
-        <ModeLine />
+        <span className="flex gap-4">
+          <ModeLine />
+          <RainToggle />
+        </span>
         <span className="flex gap-4">
           <VisitCounter />
           <Link href="/guestbook" className="hover:text-foreground">
