@@ -91,6 +91,24 @@ export const THEMES = [
       "on-header": "#ffffff",
     },
   },
+  {
+    // The pre1ude.dev 88x31 button: hot pink fading to pale pink on black and plum.
+    name: "pre1ude",
+    swatches: ["#402d3a", "#8f0049", "#e60076", "#f26bb0", "#e9cee1"],
+    colors: {
+      background: "#0a0508",
+      surface: "#110810",
+      raised: "#1c0f19",
+      edge: "#4d2a42",
+      accent: "#a3005a",
+      "accent-text": "#ff4fa8",
+      "on-accent": "#ffe6f3",
+      foreground: "#f0dce9",
+      muted: "#b67fa2",
+      header: "#12080f",
+      "on-header": "#ff8cc6",
+    },
+  },
 ] as const;
 
 export type ThemeName = (typeof THEMES)[number]["name"];
