@@ -4,10 +4,10 @@ export const roles = ["Developer", "Linux Enthusiast", "Runner"];
 
 /** `use` is the joke: what each tool's Gentoo USE line might look like. */
 export const tools = [
-  { name: "HTML", use: "semantic accessibility -divs" },
+  { name: "Next.js", use: "app-router ssr -pages" },
+  { name: "TypeScript", use: "strict noImplicitAny -any" },
   { name: "CSS", use: "flexbox grid -important" },
-  { name: "JS", use: "async -callbacks -left-pad" },
-  { name: "nodejs", use: "npm icu ssl -debug" },
+  { name: "Tailwind", use: "jit dark-mode -inline-styles" },
   { name: "Python", use: "ensurepip ncurses readline sqlite ssl -tk" },
   { name: "Linux", use: "symlink experimental -build -systemd" },
   { name: "Git", use: "curl pcre perl -gtk" },
