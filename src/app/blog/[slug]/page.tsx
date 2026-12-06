@@ -55,8 +55,30 @@ export default async function PostPage({ params }: { params: Params }) {
           </h1>
           <p className="mb-6 text-[0.85rem] text-muted">
             <PostDate date={post.date} timestamp={post.timestamp} />
+            {` · ~${post.minutes} min read`}
             {post.draft && " · draft"}
           </p>
+          {/* Only worth it once there's something to jump between. */}
+          {post.toc.length >= 3 && (
+            <nav
+              aria-label="Contents"
+              className="mb-6 border border-edge bg-raised px-4 py-3 text-[0.9rem]"
+            >
+              <p className="mb-2 text-muted">$ grep &apos;^##&apos; {post.slug}.md</p>
+              <ol className="grid gap-1">
+                {post.toc.map((entry, i) => (
+                  <li key={entry.id}>
+                    <a
+                      href={`#${entry.id}`}
+                      className="text-accent-text transition-colors hover:text-foreground"
+                    >
+                      <span className="text-muted">{i + 1}.</span> {entry.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </nav>
+          )}
           <div
             className="post-body"
             dangerouslySetInnerHTML={{ __html: post.html }}
