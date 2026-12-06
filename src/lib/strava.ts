@@ -10,11 +10,26 @@ export type Run = {
   date: string;
 };
 
+export type Race = {
+  name: string;
+  km: number;
+  /** Elapsed, not moving, time: what the clock said at the finish. */
+  elapsedSeconds: number;
+  date: string;
+};
+
 export type RunLog = {
   /** Kilometres per Monday-based week, oldest first; the last is this week. */
   weeks: number[];
   /** Every run in those weeks, newest first. */
   runs: Run[];
+  /** Calendar year the totals below cover. */
+  year: number;
+  ytd: { km: number; runs: number; movingSeconds: number };
+  /** Longest run this year. */
+  longest: (Run & { name: string }) | null;
+  /** Runs tagged as races on Strava this year, newest first. */
+  races: Race[];
 };
 
 type Activity = {
@@ -25,6 +40,10 @@ type Activity = {
   start_date_local?: string;
   private?: boolean;
   visibility?: string;
+  name?: string;
+  elapsed_time?: number;
+  /** 1 marks a race for runs. */
+  workout_type?: number | null;
   device_name?: string;
   external_id?: string;
 };
@@ -92,26 +111,48 @@ async function getAccessToken(): Promise<string> {
   return data.access_token;
 }
 
+/** Strava's page cap; a year of everything (walks and rides too) is a few. */
+const PAGE_SIZE = 200;
+const MAX_PAGES = 10;
+
+async function fetchActivities(token: string, after: Date): Promise<Activity[]> {
+  const all: Activity[] = [];
+  for (let page = 1; page <= MAX_PAGES; page++) {
+    const res = await fetch(
+      `https://www.strava.com/api/v3/athlete/activities?after=${Math.floor(
+        after.getTime() / 1000
+      )}&per_page=${PAGE_SIZE}&page=${page}`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    );
+    if (!res.ok) throw new Error(`Strava activities failed: ${res.status}`);
+
+    const data: unknown = await res.json();
+    if (!Array.isArray(data)) throw new Error("Unexpected Strava response");
+    all.push(...(data as Activity[]));
+    if (data.length < PAGE_SIZE) break;
+  }
+  return all;
+}
+
 async function fetchRunLog(): Promise<RunLog> {
   const token = await getAccessToken();
-  const firstWeek = weekStart(new Date());
+  const now = new Date();
+  const year = now.getFullYear();
+  const yearStart = new Date(year, 0, 1);
+  const firstWeek = weekStart(now);
   firstWeek.setDate(firstWeek.getDate() - 7 * (WEEKS - 1));
 
-  const res = await fetch(
-    `https://www.strava.com/api/v3/athlete/activities?after=${Math.floor(
-      firstWeek.getTime() / 1000
-    )}&per_page=200`,
-    { headers: { Authorization: `Bearer ${token}` } }
-  );
-  if (!res.ok) throw new Error(`Strava activities failed: ${res.status}`);
-
-  const data: unknown = await res.json();
-  if (!Array.isArray(data)) throw new Error("Unexpected Strava response");
+  // Early in the year the chart reaches back past January 1.
+  const after = firstWeek < yearStart ? firstWeek : yearStart;
+  const data = await fetchActivities(token, after);
 
   const weeks = Array<number>(WEEKS).fill(0);
   const runs: Run[] = [];
+  const ytd = { km: 0, runs: 0, movingSeconds: 0 };
+  let longest: RunLog["longest"] = null;
+  const races: Race[] = [];
 
-  const candidates = (data as Activity[]).filter(
+  const candidates = data.filter(
     (a) =>
       a.sport_type &&
       RUN_TYPES.has(a.sport_type) &&
@@ -126,19 +167,40 @@ async function fetchRunLog(): Promise<RunLog> {
     if (!a.start_date || !a.start_date_local) continue;
 
     const km = (a.distance ?? 0) / 1000;
+    const run = { km, movingSeconds: a.moving_time ?? 0, date: a.start_date };
     // start_date_local is wall-clock time tagged "Z"; dropping the Z reads it
     // as the server's local time, which is the same zone as the athlete.
     const local = new Date(a.start_date_local.replace(/Z$/, ""));
-    const index = Math.round(
-      (weekStart(local).getTime() - firstWeek.getTime()) / (7 * 86400_000)
-    );
-    if (index >= 0 && index < WEEKS) weeks[index] += km;
 
-    runs.push({ km, movingSeconds: a.moving_time ?? 0, date: a.start_date });
+    if (local >= firstWeek) {
+      const index = Math.round(
+        (weekStart(local).getTime() - firstWeek.getTime()) / (7 * 86400_000)
+      );
+      if (index >= 0 && index < WEEKS) weeks[index] += km;
+      runs.push(run);
+    }
+
+    if (local >= yearStart) {
+      ytd.km += km;
+      ytd.runs += 1;
+      ytd.movingSeconds += run.movingSeconds;
+      if (!longest || km > longest.km) {
+        longest = { ...run, name: a.name ?? "Run" };
+      }
+      if (a.workout_type === 1) {
+        races.push({
+          name: a.name ?? "Race",
+          km,
+          elapsedSeconds: a.elapsed_time ?? run.movingSeconds,
+          date: a.start_date,
+        });
+      }
+    }
   }
 
   runs.sort((a, b) => b.date.localeCompare(a.date));
-  return { weeks, runs };
+  races.sort((a, b) => b.date.localeCompare(a.date));
+  return { weeks, runs, year, ytd, longest, races };
 }
 
 const cachedRunLog = unstable_cache(fetchRunLog, ["strava-run-log"], {

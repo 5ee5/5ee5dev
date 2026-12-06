@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "@/components/Header";
-import { getRunLog, WEEKS } from "@/lib/strava";
+import { getRunLog, WEEKS, type RunLog } from "@/lib/strava";
 import { formatRelativeTime } from "@/lib/time";
 
 export const metadata: Metadata = {
@@ -13,6 +13,8 @@ export const metadata: Metadata = {
 /** How many runs the table lists. */
 const RECENT = 10;
 
+const STRAVA_PROFILE = "https://www.strava.com/athletes/108786215";
+
 function clock(totalSeconds: number): string {
   const s = Math.round(totalSeconds);
   const h = Math.floor(s / 3600);
@@ -22,6 +24,8 @@ function clock(totalSeconds: number): string {
 }
 
 const km = (n: number) => n.toFixed(1);
+const shortDate = (iso: string) =>
+  new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 const pace = (seconds: number, distance: number) =>
   distance > 0 ? `${clock(seconds / distance)}/km` : "--";
 
@@ -53,6 +57,14 @@ export default async function RunningPage() {
           <h1 className="font-display text-[72px] leading-none text-accent-text glow">
             running/
           </h1>
+          <a
+            href={STRAVA_PROFILE}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-github mt-4"
+          >
+            <i className="fa-brands fa-strava" /> follow on strava ↗
+          </a>
         </div>
 
         {log ? <RunLogView {...log} /> : (
@@ -65,7 +77,7 @@ export default async function RunningPage() {
   );
 }
 
-function RunLogView({ weeks, runs }: { weeks: number[]; runs: { km: number; movingSeconds: number; date: string }[] }) {
+function RunLogView({ weeks, runs, year, ytd, longest, races }: RunLog) {
   const total = weeks.reduce((a, b) => a + b, 0);
   const totalSeconds = runs.reduce((a, r) => a + r.movingSeconds, 0);
   const totalKm = runs.reduce((a, r) => a + r.km, 0);
@@ -73,9 +85,14 @@ function RunLogView({ weeks, runs }: { weeks: number[]; runs: { km: number; movi
 
   return (
     <>
-      <dl className="grid grid-cols-3 gap-5 narrow:grid-cols-1">
+      <dl className="grid grid-cols-4 gap-5 narrow:grid-cols-2 max-sm:grid-cols-1">
         <Stat label="this week" value={km(weeks[WEEKS - 1])} unit="km" />
         <Stat label={`last ${WEEKS} weeks`} value={km(total)} unit="km" />
+        <Stat
+          label={`${year} · ${ytd.runs} runs`}
+          value={String(Math.round(ytd.km))}
+          unit="km"
+        />
         <Stat
           label="avg pace"
           value={totalKm > 0 ? clock(totalSeconds / totalKm) : "--"}
@@ -113,6 +130,47 @@ function RunLogView({ weeks, runs }: { weeks: number[]; runs: { km: number; movi
           <span>{WEEKS - 1} wks ago</span>
           <span>this week</span>
         </div>
+      </section>
+
+      <section className="card p-6">
+        <h2 className="prompt">$ grep race ~/runs.log</h2>
+        {longest && (
+          <p className="mb-4 text-muted">
+            longest this year:{" "}
+            <span className="text-accent-text">{km(longest.km)} km</span>,{" "}
+            {longest.name} ({shortDate(longest.date)})
+          </p>
+        )}
+        {races.length === 0 ? (
+          <p className="text-muted">no races in {year} yet.</p>
+        ) : (
+          <table className="w-full text-left">
+            <thead className="text-muted">
+              <tr>
+                <th className="pb-2 font-normal">date</th>
+                <th className="pb-2 font-normal">race</th>
+                <th className="pb-2 font-normal">dist</th>
+                <th className="pb-2 font-normal">time</th>
+              </tr>
+            </thead>
+            <tbody>
+              {races.map((r) => (
+                <tr key={r.date} className="border-t border-edge">
+                  <td className="py-2 pr-4 whitespace-nowrap text-muted">
+                    {shortDate(r.date)}
+                  </td>
+                  <td className="py-2 pr-4">{r.name}</td>
+                  <td className="py-2 pr-4 whitespace-nowrap text-accent-text">
+                    {km(r.km)} km
+                  </td>
+                  <td className="py-2 whitespace-nowrap">
+                    {clock(r.elapsedSeconds)}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        )}
       </section>
 
       <section className="card p-6">
