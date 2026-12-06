@@ -4,11 +4,13 @@ date: "2026-11-06 15:43"
 summary: "Moving beyond GitHub: setting up Forgejo on my home server, migrating 5ee5dev, and configuring pushes to two Git hosts."
 ---
 
+> **Update (Dec 2026):** I no longer run Forgejo, and git.5ee5.dev is offline. This post is kept for reference.
+
 I've been running more and more of my own services on my home server, so naturally, Git hosting was eventually going to happen.
 
 I already use GitHub for my projects, but I wanted to experiment with hosting my own repositories. That led me to **Forgejo**, a self-hosted Git hosting platform.
 
-My instance is now running at [git.5ee5.dev](https://git.5ee5.dev).
+My instance is now running at `git.5ee5.dev`.
 
 ## Why Forgejo?
 
