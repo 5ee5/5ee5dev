@@ -29,6 +29,12 @@ export default function HeaderShell({
         >
           [blog]
         </Link>
+        <Link
+          href="/running"
+          className="text-accent-text transition-colors hover:text-foreground"
+        >
+          [running]
+        </Link>
         {children}
       </nav>
     </header>
