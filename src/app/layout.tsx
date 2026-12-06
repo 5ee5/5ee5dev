@@ -6,6 +6,7 @@ import TabTitleBlink from "@/components/TabTitleBlink";
 import TerminalRain from "@/components/TerminalRain";
 import CrtOverlay from "@/components/CrtOverlay";
 import { themeCss } from "@/lib/themes";
+import { BOOT_GATE } from "@/lib/boot";
 import { fontVariables } from "./fonts";
 import "./globals.css";
 
@@ -38,9 +39,15 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`scheme-dark overflow-x-clip ${fontVariables}`}>
+    <html
+      lang="en"
+      // BOOT_GATE may add `booting` before hydration.
+      suppressHydrationWarning
+      className={`scheme-dark overflow-x-clip ${fontVariables}`}
+    >
       <head>
         <style dangerouslySetInnerHTML={{ __html: themeCss }} />
+        <script dangerouslySetInnerHTML={{ __html: BOOT_GATE }} />
       </head>
       <body className="min-h-screen overflow-x-clip bg-background text-foreground">
         <SkipLink />
