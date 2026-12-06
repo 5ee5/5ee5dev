@@ -4,6 +4,7 @@ import blinkieImage from "../../public/5ee5.png";
 import SkipLink from "@/components/SkipLink";
 import TabTitleBlink from "@/components/TabTitleBlink";
 import TerminalRain from "@/components/TerminalRain";
+import CrtOverlay from "@/components/CrtOverlay";
 import { themeCss } from "@/lib/themes";
 import { fontVariables } from "./fonts";
 import "./globals.css";
@@ -46,6 +47,7 @@ export default function RootLayout({
         <TabTitleBlink />
         {children}
         <TerminalRain />
+        <CrtOverlay />
       </body>
     </html>
   );

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "@/components/Header";
 import CopyButton from "@/components/CopyButton";
+import CrtToggle from "@/components/CrtToggle";
 import FriendButtons from "@/components/FriendButtons";
 import ModeLine from "@/components/ModeLine";
 import RainToggle from "@/components/RainToggle";
@@ -108,6 +109,7 @@ export default function Home() {
         <span className="flex gap-4">
           <ModeLine />
           <RainToggle />
+          <CrtToggle />
         </span>
         <span className="flex gap-4">
           <VisitCounter />
