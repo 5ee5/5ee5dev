@@ -9,10 +9,20 @@ export type CommitInfo = {
   url: string;
 };
 
+export type CommitStats = {
+  today: number;
+  year: number;
+  yearLabel: string;
+};
+
+const commits = (n: number) => `${n} commit${n === 1 ? "" : "s"}`;
+
 export default function CommitDropdown({
   commit,
+  stats = null,
 }: {
   commit: CommitInfo | null;
+  stats?: CommitStats | null;
 }) {
   const [isOpen, setIsOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -83,6 +93,15 @@ export default function CommitDropdown({
                 )
               </small>
             </a>
+          )}
+
+          {stats && (
+            <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-t border-edge px-2.5 pt-2 text-xs">
+              <dt className="text-muted">today</dt>
+              <dd className="text-accent-text">{commits(stats.today)}</dd>
+              <dt className="text-muted">{stats.yearLabel}</dt>
+              <dd className="text-accent-text">{commits(stats.year)}</dd>
+            </dl>
           )}
         </div>
       )}

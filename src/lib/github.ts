@@ -74,3 +74,62 @@ export async function getRepoMeta(
     return null;
   }
 }
+
+export type CommitCounts = {
+  total: number;
+  thisYear: number;
+  year: number;
+};
+
+/**
+ * Commits on the default branch, read from a one-per-page listing: the "last"
+ * page number in the Link header is the count. With no Link header there is
+ * at most one page, so the count is the length of the body.
+ */
+async function countRepoCommits(
+  owner: string,
+  repo: string,
+  since?: string
+): Promise<number | null> {
+  const query = since ? `&since=${encodeURIComponent(since)}` : "";
+  try {
+    const res = await fetch(
+      `https://api.github.com/repos/${owner}/${repo}/commits?per_page=1${query}`,
+      { headers: githubHeaders(), next: { revalidate: 3600 } }
+    );
+    if (!res.ok) return null;
+
+    const last = res.headers
+      .get("link")
+      ?.match(/[?&]page=(\d+)>;\s*rel="last"/);
+    if (last) return Number(last[1]);
+
+    const data: unknown = await res.json();
+    return Array.isArray(data) ? data.length : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Total and this-year commit counts for a project card. Two requests per
+ * repo per hour; anonymous requests share a 60/hr limit per IP, so set
+ * GITHUB_TOKEN if more repos are added. Null on any failure.
+ */
+export async function getCommitCounts(
+  githubUrl?: string
+): Promise<CommitCounts | null> {
+  if (!githubUrl) return null;
+  const parsed = parseRepo(githubUrl);
+  if (!parsed) return null;
+
+  const year = new Date().getFullYear();
+  // Jan 1 in the server's zone, as an absolute instant.
+  const since = new Date(year, 0, 1).toISOString();
+  const [total, thisYear] = await Promise.all([
+    countRepoCommits(parsed.owner, parsed.repo),
+    countRepoCommits(parsed.owner, parsed.repo, since),
+  ]);
+  if (total === null || thisYear === null) return null;
+  return { total, thisYear, year };
+}
