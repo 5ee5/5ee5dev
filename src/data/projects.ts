@@ -34,7 +34,9 @@ export const projects: Project[] = [
     github: "https://github.com/5ee5/5ee5dev",
     highlights: [
       "Next.js App Router with TypeScript and Tailwind v4",
-      "Statically generated project pages",
+      "A running page with weekly mileage and races, pulled from the Strava API",
+      "Terminal-style link preview images generated for each page",
+      "Six colour themes, plus optional terminal rain and CRT effects",
       "Self-hosted behind nginx and a Cloudflare Tunnel, deployed with PM2",
     ],
   },
