@@ -31,6 +31,15 @@ export async function generateMetadata({
     title: post.title,
     description: post.summary || undefined,
     alternates: { canonical: `/blog/${post.slug}` },
+    // Replaces the root's openGraph wholesale, so siteName comes along; the
+    // image is this segment's opengraph-image.
+    openGraph: {
+      title: post.title,
+      description: post.summary || undefined,
+      url: `/blog/${post.slug}`,
+      siteName: "5ee5.dev",
+      type: "article",
+    },
   };
 }
 
