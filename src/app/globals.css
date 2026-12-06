@@ -216,3 +216,40 @@
   50% { opacity: 1; }
   72% { opacity: 0.97; }
 }
+
+/* First-visit boot log (BootSequence). Unlayered on purpose: it must beat the
+   utilities layer to push the hero's typing animation back behind it. */
+.boot {
+  display: none;
+}
+
+html.booting .boot {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  padding: 2rem;
+  background: var(--color-background);
+  color: var(--color-muted);
+  font-size: 15px;
+  line-height: 1.7;
+  white-space: pre;
+  animation: boot-out 0.3s ease 1.1s forwards;
+}
+
+html.booting .boot p {
+  opacity: 0;
+  animation: boot-line 1ms steps(1) forwards;
+}
+
+html.booting .motion-safe\:animate-type {
+  animation-delay: 1.5s;
+}
+
+@keyframes boot-line {
+  to { opacity: 1; }
+}
+
+@keyframes boot-out {
+  to { opacity: 0; visibility: hidden; }
+}

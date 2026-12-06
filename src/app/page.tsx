@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import BootSequence from "@/components/BootSequence";
 import Header from "@/components/Header";
 import CopyButton from "@/components/CopyButton";
 import CrtToggle from "@/components/CrtToggle";
@@ -8,9 +9,10 @@ import ModeLine from "@/components/ModeLine";
 import RainToggle from "@/components/RainToggle";
 import PaletteBlocks from "@/components/PaletteBlocks";
 import ThemedImage from "@/components/ThemedImage";
+import ToolList from "@/components/ToolList";
 import VisitCounter from "@/components/VisitCounter";
 import Webring from "@/components/Webring";
-import { contacts, hardware, roles, tools } from "@/data/profile";
+import { contacts, hardware, roles } from "@/data/profile";
 import { profileImages } from "@/lib/theme-images";
 
 export const metadata: Metadata = {
@@ -23,6 +25,7 @@ export const metadata: Metadata = {
 export default function Home() {
   return (
     <>
+      <BootSequence />
       <Header />
 
       <main id="main" className="layout grid-cols-3 narrow:grid-cols-1">
@@ -67,20 +70,7 @@ export default function Home() {
 
         <section className="card p-6">
           <h2 className="prompt">$ which toolkit</h2>
-          <ul className="grid gap-2">
-            {tools.map((tool) => (
-              <li key={tool.name} className="group relative w-fit">
-                /usr/bin/{tool.name.toLowerCase()}
-                {/* Easter egg: hover for the tool's Gentoo USE flags. */}
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute top-full left-0 z-10 mt-1 w-max max-w-[300px] translate-y-1 border border-edge bg-raised px-2 py-0.5 text-[13px] text-accent-text opacity-0 transition-[opacity,translate] group-hover:translate-y-0 group-hover:opacity-100 motion-reduce:transition-none"
-                >
-                  USE=&quot;{tool.use}&quot;
-                </span>
-              </li>
-            ))}
-          </ul>
+          <ToolList />
         </section>
 
         <section className="card p-6">
