@@ -12,6 +12,12 @@ export const metadata: Metadata = {
   alternates: { canonical: "/guestbook" },
   // Anyone can post here, so keep it out of search results.
   robots: { index: false, follow: false },
+  openGraph: {
+    title: "Guestbook",
+    description: "Leave a message on 5ee5.dev.",
+    url: "/guestbook",
+    siteName: "5ee5.dev",
+  },
 };
 
 export default async function GuestbookPage() {

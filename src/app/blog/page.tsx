@@ -11,6 +11,12 @@ export const metadata: Metadata = {
     canonical: "/blog",
     types: { "application/rss+xml": "/blog/rss.xml" },
   },
+  openGraph: {
+    title: "Blog",
+    description: "Notes on self-hosting, Linux and the things I build.",
+    url: "/blog",
+    siteName: "5ee5.dev",
+  },
 };
 
 export default function BlogPage() {
