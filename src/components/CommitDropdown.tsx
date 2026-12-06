@@ -97,6 +97,7 @@ export default function CommitDropdown({
 
           {stats && (
             <dl className="mt-2 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 border-t border-edge px-2.5 pt-2 text-xs">
+              <dt className="col-span-2 mb-0.5 text-muted">~/5ee5dev</dt>
               <dt className="text-muted">today</dt>
               <dd className="text-accent-text">{commits(stats.today)}</dd>
               <dt className="text-muted">{stats.yearLabel}</dt>

@@ -3,6 +3,7 @@ import Link from "next/link";
 import Header from "@/components/Header";
 import { projects } from "@/data/projects";
 import ProjectCard from "@/components/ProjectCard";
+import { getAccountCommitCounts } from "@/lib/github";
 
 export const metadata: Metadata = {
   title: "Projects",
@@ -17,7 +18,9 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ProjectsPage() {
+export default async function ProjectsPage() {
+  const commits = await getAccountCommitCounts();
+
   return (
     <>
       <Header />
@@ -46,6 +49,14 @@ export default function ProjectsPage() {
               <p className="mb-4 text-[0.95rem] leading-[1.6] text-muted">
                 See my other repositories
               </p>
+              {commits && (
+                <p className="mb-4 text-[13px] text-muted">
+                  <span className="text-accent-text">{commits.total}</span>{" "}
+                  commits across public repos ·{" "}
+                  <span className="text-accent-text">{commits.thisYear}</span>{" "}
+                  in {commits.year}
+                </p>
+              )}
             </div>
 
             <a
