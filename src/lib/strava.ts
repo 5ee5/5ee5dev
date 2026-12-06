@@ -25,9 +25,36 @@ type Activity = {
   start_date_local?: string;
   private?: boolean;
   visibility?: string;
+  device_name?: string;
+  external_id?: string;
 };
 
 const RUN_TYPES = new Set(["Run", "TrailRun", "VirtualRun"]);
+
+/** Runs starting this close together are one run recorded twice. */
+const DUPLICATE_WINDOW_MS = 10 * 60_000;
+
+const isGarmin = (a: Activity) =>
+  /garmin/i.test(a.device_name ?? "") || /^garmin_/.test(a.external_id ?? "");
+
+/**
+ * Treadmill sessions arrive twice: once from the machine and once from the
+ * watch. Drop the Garmin copy when another device logged a run at the same
+ * time; a Garmin run with no twin stays.
+ */
+function dropDuplicates(runs: Activity[]): Activity[] {
+  const time = (a: Activity) => Date.parse(a.start_date ?? "");
+  return runs.filter(
+    (a) =>
+      !isGarmin(a) ||
+      !runs.some(
+        (b) =>
+          b !== a &&
+          !isGarmin(b) &&
+          Math.abs(time(a) - time(b)) <= DUPLICATE_WINDOW_MS
+      )
+  );
+}
 
 /** Midnight on the Monday starting the week that holds `date`, local time. */
 function weekStart(date: Date): Date {
@@ -84,10 +111,18 @@ async function fetchRunLog(): Promise<RunLog> {
   const weeks = Array<number>(WEEKS).fill(0);
   const runs: Run[] = [];
 
-  for (const a of data as Activity[]) {
-    if (!a.sport_type || !RUN_TYPES.has(a.sport_type)) continue;
-    // Never publish runs hidden on Strava itself.
-    if (a.private || a.visibility === "only_me") continue;
+  const candidates = (data as Activity[]).filter(
+    (a) =>
+      a.sport_type &&
+      RUN_TYPES.has(a.sport_type) &&
+      // Never publish runs hidden on Strava itself.
+      !a.private &&
+      a.visibility !== "only_me" &&
+      a.start_date &&
+      a.start_date_local
+  );
+
+  for (const a of dropDuplicates(candidates)) {
     if (!a.start_date || !a.start_date_local) continue;
 
     const km = (a.distance ?? 0) / 1000;
