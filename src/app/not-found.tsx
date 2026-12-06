@@ -24,6 +24,19 @@ export default function NotFound() {
             That page doesn&apos;t exist. It may have moved, or the link may be
             wrong.
           </p>
+          <p className="mt-6 text-muted">$ ls ~</p>
+          <ul className="mt-1 flex flex-wrap gap-x-6 gap-y-1">
+            {["projects", "blog", "running", "guestbook"].map((dir) => (
+              <li key={dir}>
+                <Link
+                  href={`/${dir}`}
+                  className="text-accent-text transition-colors hover:text-foreground"
+                >
+                  {dir}/
+                </Link>
+              </li>
+            ))}
+          </ul>
         </section>
       </main>
     </>
