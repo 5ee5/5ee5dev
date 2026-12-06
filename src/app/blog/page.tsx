@@ -51,6 +51,7 @@ export default function BlogPage() {
                 >
                   <p className="text-[0.85rem] text-muted">
                     <PostDate date={post.date} timestamp={post.timestamp} />
+                    {` · ~${post.minutes} min read`}
                     {post.draft && " · draft"}
                   </p>
                   <h2 className="mt-1 mb-2 text-[1.15rem] font-bold text-accent-text transition-colors group-hover:text-foreground">
