@@ -86,16 +86,17 @@ export type CommitCounts = {
  * page number in the Link header is the count. With no Link header there is
  * at most one page, so the count is the length of the body.
  */
-async function countRepoCommits(
+export async function countRepoCommits(
   owner: string,
   repo: string,
-  since?: string
+  since?: string,
+  revalidate = 3600
 ): Promise<number | null> {
   const query = since ? `&since=${encodeURIComponent(since)}` : "";
   try {
     const res = await fetch(
       `https://api.github.com/repos/${owner}/${repo}/commits?per_page=1${query}`,
-      { headers: githubHeaders(), next: { revalidate: 3600 } }
+      { headers: githubHeaders(), next: { revalidate } }
     );
     if (!res.ok) return null;
 
@@ -129,6 +130,51 @@ export async function getCommitCounts(
   const [total, thisYear] = await Promise.all([
     countRepoCommits(parsed.owner, parsed.repo),
     countRepoCommits(parsed.owner, parsed.repo, since),
+  ]);
+  if (total === null || thisYear === null) return null;
+  return { total, thisYear, year };
+}
+
+/** Midnight at the start of `date`'s day as ISO 8601 with the server's offset,
+    so GitHub reads it in that zone rather than UTC. */
+export function localMidnight(date: Date): string {
+  const pad = (n: number) => String(Math.abs(n)).padStart(2, "0");
+  const offset = -date.getTimezoneOffset();
+  const sign = offset >= 0 ? "+" : "-";
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
+    date.getDate()
+  )}T00:00:00${sign}${pad(Math.trunc(offset / 60))}:${pad(offset % 60)}`;
+}
+
+/** Commits matching a commit-search query, e.g. `author:5ee5`. */
+async function searchCommitCount(query: string): Promise<number | null> {
+  try {
+    const res = await fetch(
+      `https://api.github.com/search/commits?q=${encodeURIComponent(
+        query
+      )}&per_page=1`,
+      { headers: githubHeaders(), next: { revalidate: 3600 } }
+    );
+    if (!res.ok) return null;
+    const data = (await res.json()) as { total_count?: unknown };
+    return typeof data.total_count === "number" ? data.total_count : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Public commits authored by 5ee5 across all of GitHub, ever and this year,
+ * for the ~/github/* card. Private repos aren't searchable, so they're not in
+ * it. Null if either count is unavailable.
+ */
+export async function getAccountCommitCounts(): Promise<CommitCounts | null> {
+  const year = new Date().getFullYear();
+  const [total, thisYear] = await Promise.all([
+    searchCommitCount("author:5ee5"),
+    searchCommitCount(
+      `author:5ee5 author-date:>=${localMidnight(new Date(year, 0, 1))}`
+    ),
   ]);
   if (total === null || thisYear === null) return null;
   return { total, thisYear, year };
