@@ -9,6 +9,12 @@ export const metadata: Metadata = {
   description:
     "Browse all open-source software, operating system, and web development projects by 5ee5.",
   alternates: { canonical: "/projects" },
+  openGraph: {
+    title: "Projects",
+    description: "Open-source and web projects by 5ee5.",
+    url: "/projects",
+    siteName: "5ee5.dev",
+  },
 };
 
 export default function ProjectsPage() {

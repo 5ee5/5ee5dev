@@ -11,6 +11,12 @@ export const metadata: Metadata = {
   alternates: { canonical: "/status" },
   // The numbers change every few seconds, so there's nothing to index.
   robots: { index: false, follow: false },
+  openGraph: {
+    title: "Status",
+    description: "Live numbers from the home server running this site.",
+    url: "/status",
+    siteName: "5ee5.dev",
+  },
 };
 
 export default async function StatusPage() {

@@ -1,9 +1,18 @@
 import type { Metadata } from "next";
+import profileImage from "../../../public/e5.png";
 import TerminalJoke from "@/components/TerminalJoke";
 
 export const metadata: Metadata = {
   title: "e5",
   robots: { index: false, follow: false },
+  // The homepage's preview, so the joke isn't given away, but its own link.
+  openGraph: {
+    title: "5ee5.dev",
+    description: "Developer, Linux enthusiast, Runner.",
+    url: "/e5",
+    siteName: "5ee5.dev",
+    images: [profileImage.src],
+  },
 };
 
 /** Easter egg: e5 is both the handle and the Xeon that serves this site. */
