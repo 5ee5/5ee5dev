@@ -177,3 +177,42 @@
   @apply inline-block w-fit text-[0.95rem] text-accent-text transition
          hover:-translate-x-1 hover:text-foreground;
 }
+
+/* The optional CRT effect (footer toggle). Scanlines and a vignette sit in one
+   fixed layer above everything; the glow tints all text in the theme's accent. */
+@layer components {
+  .crt-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+    background:
+      repeating-linear-gradient(
+        to bottom,
+        transparent 0 2px,
+        rgb(0 0 0 / 0.22) 2px 3px
+      ),
+      radial-gradient(
+        ellipse at center,
+        transparent 55%,
+        rgb(0 0 0 / 0.55) 100%
+      );
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .crt-overlay {
+      animation: crt-flicker 4s steps(1) infinite;
+    }
+  }
+
+  html.crt body {
+    text-shadow: 0 0 6px color-mix(in srgb, var(--color-accent-text) 35%, transparent);
+  }
+}
+
+@keyframes crt-flicker {
+  0%, 100% { opacity: 1; }
+  48% { opacity: 0.94; }
+  50% { opacity: 1; }
+  72% { opacity: 0.97; }
+}
