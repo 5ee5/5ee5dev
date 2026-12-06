@@ -8,6 +8,12 @@ export const metadata: Metadata = {
   title: "Running",
   description: "Weekly mileage and recent runs by 5ee5, pulled from Strava.",
   alternates: { canonical: "/running" },
+  openGraph: {
+    title: "Running",
+    description: "Weekly mileage, races and recent runs by 5ee5.",
+    url: "/running",
+    siteName: "5ee5.dev",
+  },
 };
 
 /** How many runs the table lists. */
