@@ -37,7 +37,7 @@ export const projects: Project[] = [
       "A running page with weekly mileage and races, pulled from the Strava API",
       "Terminal-style link preview images generated for each page",
       "Six colour themes, plus optional terminal rain and CRT effects",
-      "Self-hosted behind nginx and a Cloudflare Tunnel, deployed with PM2",
+      "Self-hosted behind a Cloudflare Tunnel, kept running by PM2",
     ],
   },
   {
