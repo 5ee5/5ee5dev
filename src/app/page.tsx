@@ -3,10 +3,9 @@ import Link from "next/link";
 import BootSequence from "@/components/BootSequence";
 import Header from "@/components/Header";
 import CopyButton from "@/components/CopyButton";
-import CrtToggle from "@/components/CrtToggle";
+import EffectsMenu from "@/components/EffectsMenu";
 import FriendButtons from "@/components/FriendButtons";
 import ModeLine from "@/components/ModeLine";
-import RainToggle from "@/components/RainToggle";
 import PaletteBlocks from "@/components/PaletteBlocks";
 import ThemedImage from "@/components/ThemedImage";
 import ToolList from "@/components/ToolList";
@@ -100,8 +99,7 @@ export default function Home() {
       <footer className="mx-auto flex w-full max-w-[1200px] justify-between gap-4 border-t border-edge px-8 py-3 text-[13px] text-muted narrow:px-4">
         <span className="flex gap-4">
           <ModeLine />
-          <RainToggle />
-          <CrtToggle />
+          <EffectsMenu />
         </span>
         <span className="flex gap-4">
           <VisitCounter />
