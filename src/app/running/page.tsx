@@ -83,7 +83,31 @@ export default async function RunningPage() {
   );
 }
 
+/** Road distances a few hundred metres apart count as the same event. */
+const distanceClass = (distance: number) => Math.round(distance);
+
+/**
+ * Dates of the races that were the fastest of the year at their distance.
+ * A distance raced only once has nothing to beat, so it gets no tag.
+ */
+function seasonBests(races: RunLog["races"]): Set<string> {
+  const byDistance = new Map<number, RunLog["races"]>();
+  for (const race of races) {
+    const key = distanceClass(race.km);
+    byDistance.set(key, [...(byDistance.get(key) ?? []), race]);
+  }
+  const best = new Set<string>();
+  for (const group of byDistance.values()) {
+    if (group.length < 2) continue;
+    best.add(
+      group.reduce((a, b) => (b.elapsedSeconds < a.elapsedSeconds ? b : a)).date
+    );
+  }
+  return best;
+}
+
 function RunLogView({ weeks, runs, year, ytd, longest, races }: RunLog) {
+  const bests = seasonBests(races);
   const total = weeks.reduce((a, b) => a + b, 0);
   const totalSeconds = runs.reduce((a, r) => a + r.movingSeconds, 0);
   const totalKm = runs.reduce((a, r) => a + r.km, 0);
@@ -160,12 +184,28 @@ function RunLogView({ weeks, runs, year, ytd, longest, races }: RunLog) {
               </tr>
             </thead>
             <tbody>
-              {races.map((r) => (
+              {races.map((r, i) => (
                 <tr key={r.date} className="border-t border-edge">
                   <td className="py-2 pr-4 whitespace-nowrap text-muted">
                     {shortDate(r.date)}
                   </td>
-                  <td className="py-2 pr-4">{r.name}</td>
+                  <td className="py-2 pr-4">
+                    {r.name}
+                    {/* Races are newest first, so the flag marks the latest. */}
+                    {i === 0 && (
+                      <span className="ml-2" title="latest race" aria-hidden>
+                        🏁
+                      </span>
+                    )}
+                    {bests.has(r.date) && (
+                      <span
+                        className="tag ml-2 px-1.5 py-0.5 text-accent-text"
+                        title={`fastest ${distanceClass(r.km)} km of ${year}`}
+                      >
+                        SB
+                      </span>
+                    )}
+                  </td>
                   <td className="py-2 pr-4 whitespace-nowrap text-accent-text">
                     {km(r.km)} km
                   </td>

@@ -5,6 +5,7 @@ import SkipLink from "@/components/SkipLink";
 import TabTitleBlink from "@/components/TabTitleBlink";
 import TerminalRain from "@/components/TerminalRain";
 import CrtOverlay from "@/components/CrtOverlay";
+import KernelPanic from "@/components/KernelPanic";
 import { themeCss } from "@/lib/themes";
 import { BOOT_GATE } from "@/lib/boot";
 import { fontVariables } from "./fonts";
@@ -55,6 +56,7 @@ export default function RootLayout({
         {children}
         <TerminalRain />
         <CrtOverlay />
+        <KernelPanic />
       </body>
     </html>
   );
