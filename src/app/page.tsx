@@ -10,6 +10,7 @@ import RainToggle from "@/components/RainToggle";
 import PaletteBlocks from "@/components/PaletteBlocks";
 import ThemedImage from "@/components/ThemedImage";
 import ToolList from "@/components/ToolList";
+import TypedCommands from "@/components/TypedCommands";
 import VisitCounter from "@/components/VisitCounter";
 import Webring from "@/components/Webring";
 import { contacts, hardware, roles } from "@/data/profile";
@@ -26,6 +27,7 @@ export default function Home() {
   return (
     <>
       <BootSequence />
+      <TypedCommands />
       <Header />
 
       <main id="main" className="layout grid-cols-3 narrow:grid-cols-1">
