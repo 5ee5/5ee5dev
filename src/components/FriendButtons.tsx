@@ -1,14 +1,26 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { friends } from "@/data/profile";
 import ThemedImage from "@/components/ThemedImage";
 import { copyText } from "@/lib/clipboard";
 import { buttonImages } from "@/lib/theme-images";
+import { DEFAULT_THEME, THEMES } from "@/lib/themes";
 
-/** Always the green button, whatever theme the visitor is trying out. */
-const BLINKIE_EMBED = `<a href="https://5ee5.dev" target="_blank"><img src="https://5ee5.dev${buttonImages.green.src}" width="88" height="31" alt="5ee5's Blinkie" /></a>`;
+/** Every button on offer. Embeds use the stable public/ paths, not the
+    hashed build ones, so a copied snippet keeps working after a deploy. */
+const BLINKIES = [
+  ...THEMES.map(({ name }) => ({
+    name,
+    path: name === DEFAULT_THEME.name ? "/5ee5.gif" : `/5ee5-${name}.gif`,
+  })),
+  // The original still button, which older embeds still point at.
+  { name: "classic", path: "/5ee5.png" },
+];
+
+const embedCode = (path: string) =>
+  `<a href="https://5ee5.dev" target="_blank"><img src="https://5ee5.dev${path}" width="88" height="31" alt="5ee5's Blinkie" /></a>`;
 
 const blinkieClass =
   "cursor-pointer transition-[transform,filter] select-none hover:-translate-y-[3px] hover:scale-105 hover:brightness-[1.2]";
@@ -29,29 +41,56 @@ function Tip({ text, children }: { text: string; children: React.ReactNode }) {
   );
 }
 
-/** My own 88x31 button; clicking copies the embed snippet for other sites. */
+/**
+ * My own 88x31 button. Clicking opens a small menu to pick one of its
+ * variants and copy that one's embed snippet for other sites.
+ */
 function MyBlinkie({ className = "" }: { className?: string }) {
+  const [open, setOpen] = useState(false);
+  const [picked, setPicked] = useState(BLINKIES[0]);
   const [status, setStatus] = useState<"ok" | "fail" | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const buttonRef = useRef<HTMLButtonElement>(null);
 
-  const handleCopy = async () => {
-    const ok = await copyText(BLINKIE_EMBED);
-    setStatus(ok ? "ok" : "fail");
-    setTimeout(() => setStatus(null), ok ? 3000 : 2500);
-  };
+  useEffect(() => {
+    if (!open) return;
+    const onPointer = (event: PointerEvent) => {
+      if (!rootRef.current?.contains(event.target as Node)) setOpen(false);
+    };
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setOpen(false);
+      buttonRef.current?.focus();
+    };
+    document.addEventListener("pointerdown", onPointer);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", onPointer);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
 
-  const message = status === "ok" ? "Copied!" : "Copy failed";
+  useEffect(() => {
+    if (!status) return;
+    const reset = setTimeout(() => setStatus(null), status === "ok" ? 2000 : 2500);
+    return () => clearTimeout(reset);
+  }, [status]);
+
+  const code = embedCode(picked.path);
+  const handleCopy = async () => setStatus((await copyText(code)) ? "ok" : "fail");
 
   return (
-    <Tip text="Me! (click to copy)">
-      {/* A real button so keyboard users can copy too, and it stays mounted
-          while showing the result so focus isn't lost. */}
-      <button
-        type="button"
-        onClick={handleCopy}
-        aria-label="Copy my blinkie's embed code"
-        className="cursor-pointer"
-      >
-        {!status ? (
+    <div ref={rootRef} className="relative inline-flex">
+      <Tip text="Me! (click for embed code)">
+        <button
+          ref={buttonRef}
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-expanded={open}
+          aria-controls="blinkie-menu"
+          aria-label="Get my blinkie's embed code"
+          className="cursor-pointer"
+        >
           <ThemedImage
             images={buttonImages}
             width={88}
@@ -61,16 +100,63 @@ function MyBlinkie({ className = "" }: { className?: string }) {
             draggable={false}
             unoptimized
           />
-        ) : (
-          <span className="my-[0.95rem] block text-[0.95rem] font-bold text-accent-text">
-            {message}
+        </button>
+      </Tip>
+
+      {open && (
+        <div
+          id="blinkie-menu"
+          className="absolute bottom-[calc(100%+8px)] left-0 z-[1000] grid w-[300px] max-w-[calc(100vw-2rem)] gap-2.5 border border-edge bg-raised p-3 text-[13px] shadow-[0_8px_24px_rgba(0,0,0,0.5)]"
+        >
+          <p className="text-muted">$ ls ~/blinkies</p>
+          <div role="radiogroup" aria-label="Blinkie" className="flex flex-wrap gap-1.5">
+            {BLINKIES.map((b) => {
+              const on = b.name === picked.name;
+              return (
+                <button
+                  key={b.name}
+                  type="button"
+                  role="radio"
+                  aria-checked={on}
+                  title={b.name}
+                  onClick={() => {
+                    setPicked(b);
+                    setStatus(null);
+                  }}
+                  className={`cursor-pointer border p-0.5 transition-colors ${
+                    on ? "border-accent-text" : "border-transparent hover:border-edge"
+                  }`}
+                >
+                  {/* Plain <img>: these are the exact files an embed links to. */}
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={b.path}
+                    width={88}
+                    height={31}
+                    alt={b.name}
+                    loading="lazy"
+                    className="block [image-rendering:pixelated]"
+                  />
+                </button>
+              );
+            })}
+          </div>
+          <p>
+            <span className="text-muted">selected: </span>
+            <span className="text-accent-text">{picked.name}</span>
+          </p>
+          <code className="block max-h-24 overflow-auto border border-edge bg-surface p-2 text-[12px] break-all text-foreground select-all">
+            {code}
+          </code>
+          <button type="button" onClick={handleCopy} className="btn-github">
+            {status === "ok" ? "copied!" : status === "fail" ? "copy failed" : "copy embed code"}
+          </button>
+          <span role="status" className="sr-only">
+            {status === "ok" ? "Copied" : status === "fail" ? "Copy failed" : ""}
           </span>
-        )}
-      </button>
-      <span role="status" className="sr-only">
-        {status ? message : ""}
-      </span>
-    </Tip>
+        </div>
+      )}
+    </div>
   );
 }
 
