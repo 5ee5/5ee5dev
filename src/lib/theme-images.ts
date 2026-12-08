@@ -1,19 +1,20 @@
 import type { StaticImageData } from "next/image";
 import type { ThemeName } from "./themes";
 
-// Made from the green originals by scripts/theme-assets.py.
+// Profile pictures: recoloured from the green original by scripts/theme-assets.py.
+// Buttons: drawn per theme by scripts/blinkie.py.
 import profile from "../../public/e5.png";
 import profileGentoo from "../../public/e5-gentoo.png";
 import profileArch from "../../public/e5-arch.png";
 import profileFirefox from "../../public/e5-firefox.png";
 import profileLoopback from "../../public/e5-loopback.png";
 import profilePre1ude from "../../public/e5-pre1ude.png";
-import button from "../../public/5ee5.png";
-import buttonGentoo from "../../public/5ee5-gentoo.png";
-import buttonArch from "../../public/5ee5-arch.png";
-import buttonFirefox from "../../public/5ee5-firefox.png";
-import buttonLoopback from "../../public/5ee5-loopback.png";
-import buttonPre1ude from "../../public/5ee5-pre1ude.png";
+import button from "../../public/5ee5.gif";
+import buttonGentoo from "../../public/5ee5-gentoo.gif";
+import buttonArch from "../../public/5ee5-arch.gif";
+import buttonFirefox from "../../public/5ee5-firefox.gif";
+import buttonLoopback from "../../public/5ee5-loopback.gif";
+import buttonPre1ude from "../../public/5ee5-pre1ude.gif";
 
 export type ThemedImages = Record<ThemeName, StaticImageData>;
 
@@ -26,7 +27,7 @@ export const profileImages: ThemedImages = {
   pre1ude: profilePre1ude,
 };
 
-/** My 88x31 button. */
+/** My animated 88x31 button. */
 export const buttonImages: ThemedImages = {
   green: button,
   gentoo: buttonGentoo,

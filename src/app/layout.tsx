@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import profileImage from "../../public/e5.png";
-import blinkieImage from "../../public/5ee5.png";
+import blinkieImage from "../../public/5ee5.gif";
 import SkipLink from "@/components/SkipLink";
 import TabTitleBlink from "@/components/TabTitleBlink";
 import TerminalRain from "@/components/TerminalRain";

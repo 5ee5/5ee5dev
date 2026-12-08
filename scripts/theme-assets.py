@@ -4,7 +4,7 @@
     python3 scripts/theme-assets.py
 
 Reads the themes from src/lib/themes.ts and writes, beside each original in
-public/, e.g. 5ee5-gentoo.png, e5-gentoo.png and e5-gentoo.ico. Each pixel
+public/, e.g. e5-gentoo.png and e5-gentoo.ico. Each pixel
 keeps its brightness and takes the matching colour from the theme's swatch
 ramp; neutral greys stay neutral, so only the green is replaced. Needs Pillow.
 """
@@ -16,7 +16,8 @@ from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
 PUBLIC = ROOT / "public"
-SOURCES = ["5ee5.png", "e5.png", "e5.ico"]
+# The 88x31 button is drawn per theme by scripts/blinkie.py instead.
+SOURCES = ["e5.png", "e5.ico"]
 
 
 def load_themes():
