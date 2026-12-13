@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import Header from "@/components/Header";
 import { projects } from "@/data/projects";
-import { getRepoMeta } from "@/lib/github";
+import { getCommitCounts, getRepoMeta } from "@/lib/github";
 import { formatRelativeTime } from "@/lib/time";
 
 type Params = Promise<{ slug: string }>;
@@ -48,11 +48,17 @@ export async function generateMetadata({
 export default async function ProjectPage({ params }: { params: Params }) {
   const { slug } = await params;
 
-  const project = projects.find((p) => p.slug === slug);
+  const index = projects.findIndex((p) => p.slug === slug);
+  if (index === -1) notFound();
 
-  if (!project) notFound();
+  const project = projects[index];
+  const prev = projects[(index - 1 + projects.length) % projects.length];
+  const next = projects[(index + 1) % projects.length];
 
-  const meta = await getRepoMeta(project.github);
+  const [meta, commits] = await Promise.all([
+    getRepoMeta(project.github),
+    getCommitCounts(project.github),
+  ]);
 
   return (
     <>
@@ -77,6 +83,23 @@ export default async function ProjectPage({ params }: { params: Params }) {
               <dd>{new Date(meta.createdAt).getFullYear()}</dd>
               <dt className="text-muted">updated</dt>
               <dd>{formatRelativeTime(meta.pushedAt)}</dd>
+              {meta.language && (
+                <>
+                  <dt className="text-muted">language</dt>
+                  <dd>{meta.language.toLowerCase()}</dd>
+                </>
+              )}
+              {commits && (
+                <>
+                  <dt className="text-muted">commits</dt>
+                  <dd>
+                    {commits.total}{" "}
+                    <span className="text-muted">
+                      ({commits.thisYear} in {commits.year})
+                    </span>
+                  </dd>
+                </>
+              )}
               {meta.stars > 0 && (
                 <>
                   <dt className="text-muted">stars</dt>
@@ -142,6 +165,28 @@ export default async function ProjectPage({ params }: { params: Params }) {
             )}
           </div>
         </section>
+
+        {projects.length > 1 && (
+          <nav
+            aria-label="Other projects"
+            className="flex flex-wrap justify-between gap-4"
+          >
+            <Link
+              href={`/projects/${prev.slug}`}
+              rel="prev"
+              className="back-link"
+            >
+              ← cd ../{prev.slug}
+            </Link>
+            <Link
+              href={`/projects/${next.slug}`}
+              rel="next"
+              className="inline-block w-fit text-[0.95rem] text-accent-text transition hover:translate-x-1 hover:text-foreground"
+            >
+              cd ../{next.slug} →
+            </Link>
+          </nav>
+        )}
       </main>
     </>
   );

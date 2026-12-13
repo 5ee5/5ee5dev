@@ -29,8 +29,9 @@ export const projects: Project[] = [
   {
     slug: "5ee5dev",
     title: "5ee5.dev",
-    description: "My personal website",
-    tech: ["Next.js", "React"],
+    description:
+      "My personal website: a terminal-themed home for my projects, blog, running log and guestbook.",
+    tech: ["Next.js", "TypeScript", "Tailwind", "Strava API"],
     github: "https://github.com/5ee5/5ee5dev",
     highlights: [
       "Next.js App Router with TypeScript and Tailwind v4",

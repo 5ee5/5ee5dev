@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { Project } from "@/data/projects";
 import { getCommitCounts, getRepoMeta } from "@/lib/github";
+import { formatRelativeTime } from "@/lib/time";
 
 export default async function ProjectCard({ project }: { project: Project }) {
   const [meta, commits] = await Promise.all([
@@ -9,13 +10,33 @@ export default async function ProjectCard({ project }: { project: Project }) {
   ]);
 
   return (
-    <article className="card group flex flex-col justify-between p-6 transition-[border-color,transform] hover:-translate-y-0.5 hover:border-accent-text">
+    <article className="card group relative flex h-full flex-col justify-between p-6 transition-[border-color,transform] focus-within:border-accent-text hover:-translate-y-0.5 hover:border-accent-text">
       <div>
-        <Link href={`/projects/${project.slug}`}>
-          <h2 className="mb-3 text-[1.15rem] font-bold text-accent-text transition-colors hover:text-foreground">
+        {meta && (
+          <p className="mb-2 flex flex-wrap gap-x-3 text-[13px] text-muted">
+            {meta.language && (
+              <span>
+                <span aria-hidden="true" className="text-accent-text">
+                  ●
+                </span>{" "}
+                {meta.language.toLowerCase()}
+              </span>
+            )}
+            <span>updated {formatRelativeTime(meta.pushedAt)}</span>
+            {meta.stars > 0 && <span>★ {meta.stars}</span>}
+          </p>
+        )}
+
+        {/* The title link stretches over the whole card, so a click anywhere
+            opens the detail page; the buttons below sit above it. */}
+        <h2 className="mb-3 text-[1.15rem] font-bold text-accent-text transition-colors group-hover:text-foreground">
+          <Link
+            href={`/projects/${project.slug}`}
+            className="outline-none after:absolute after:inset-0 after:content-['']"
+          >
             {project.slug}/
-          </h2>
-        </Link>
+          </Link>
+        </h2>
         <p className="mb-4 text-[0.95rem] leading-[1.6] text-muted">
           {project.description}
         </p>
@@ -44,7 +65,7 @@ export default async function ProjectCard({ project }: { project: Project }) {
           </p>
         )}
 
-        <div className="flex flex-wrap gap-2">
+        <div className="relative z-10 flex flex-wrap gap-2">
           {project.github && (
             <a
               href={project.github}
