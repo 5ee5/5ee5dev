@@ -1,6 +1,7 @@
 
 import CliAware from "cli-aware";
 import { NextResponse, type NextRequest } from "next/server";
+import { hardware } from "@/data/profile";
 
 const ansi = {
   reset: "\x1b[0m",
@@ -16,6 +17,13 @@ const heading = (command: string) =>
   `${ansi.green}${ansi.bold}$ ${command}${ansi.reset}`;
 
 const rule = `${ansi.muted}${"─".repeat(54)}${ansi.reset}`;
+
+const hardwareLines = hardware
+  .map((h) => {
+    const details = [h.os, ...(h.specs ?? [])].join(" · ");
+    return `  ${ansi.green}${h.kind.toUpperCase().padEnd(9)}${ansi.reset}${h.label}\n  ${" ".repeat(9)}${ansi.muted}${details}${ansi.reset}`;
+  })
+  .join("\n");
 
 const content = `
 ${ansi.green}${ansi.bold}
@@ -42,9 +50,7 @@ ${heading("ls ~/contact")}
 ${rule}
 
 ${heading("fastfetch --hw")}
-  ${ansi.green}LAPTOP${ansi.reset}   Lenovo Ideapad Gaming 3
-  ${ansi.green}SERVER${ansi.reset}   Xeon E5-2680 v4
-  ${ansi.green}MAC${ansi.reset}      MacBook Pro 2017
+${hardwareLines}
 
 ${rule}
 

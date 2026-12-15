@@ -13,10 +13,11 @@ export const tools = [
   { name: "Git", use: "curl pcre perl -gtk" },
 ];
 
-export const hardware = [
-  { kind: "laptop", label: "Lenovo Ideapad Gaming 3" },
-  { kind: "server", label: "Xeon E5-2680 v4" },
-  { kind: "mac", label: "MacBook Pro 2017" },
+/** `specs` is optional: leave it out when there's nothing worth listing. */
+export const hardware: { kind: string; label: string; os: string; specs?: string[] }[] = [
+  { kind: "laptop", label: "Lenovo Ideapad Gaming 3", os: "Omarchy", specs: ["R5 5600H", "RTX 3050", "16G"] },
+  { kind: "server", label: "Xeon E5-2680 v4", os: "Gentoo", specs: ["14c/28t", "GTX 1070", "64G"] },
+  { kind: "mac", label: "MacBook Pro 2017", os: "Arch", specs: ["i5-7360U", "8G"] },
 ];
 
 export const contacts = [

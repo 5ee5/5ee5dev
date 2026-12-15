@@ -5,6 +5,7 @@ import Header from "@/components/Header";
 import CopyButton from "@/components/CopyButton";
 import EffectsMenu from "@/components/EffectsMenu";
 import FriendButtons from "@/components/FriendButtons";
+import HardwareList from "@/components/HardwareList";
 import ModeLine from "@/components/ModeLine";
 import PaletteBlocks from "@/components/PaletteBlocks";
 import ThemedImage from "@/components/ThemedImage";
@@ -12,7 +13,7 @@ import ToolList from "@/components/ToolList";
 import TypedCommands from "@/components/TypedCommands";
 import VisitCounter from "@/components/VisitCounter";
 import Webring from "@/components/Webring";
-import { contacts, hardware, roles } from "@/data/profile";
+import { contacts, roles } from "@/data/profile";
 import { profileImages } from "@/lib/theme-images";
 
 export const metadata: Metadata = {
@@ -76,14 +77,7 @@ export default function Home() {
 
         <section className="card p-6">
           <h2 className="prompt">$ fastfetch --hw</h2>
-          <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-2.5">
-            {hardware.map((h) => (
-              <div key={h.label} className="contents">
-                <dt className="font-semibold text-on-header">{h.kind}</dt>
-                <dd>{h.label}</dd>
-              </div>
-            ))}
-          </dl>
+          <HardwareList />
           <PaletteBlocks />
         </section>
 
