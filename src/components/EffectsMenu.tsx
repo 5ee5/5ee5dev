@@ -3,14 +3,16 @@
 import { useEffect, useRef, useState } from "react";
 import { toggleCrt, useCrt } from "@/lib/use-crt";
 import { toggleRain, useRain } from "@/lib/use-rain";
+import { toggleSnow, useSnow } from "@/lib/use-snow";
 
 /**
- * The home page footer's visual effects, terminal rain and the CRT overlay,
- * folded into one small menu that opens upward. Esc or a click elsewhere
- * closes it.
+ * The home page footer's visual effects, terminal rain, snow and the CRT
+ * overlay, folded into one small menu that opens upward. Rain and snow turn
+ * each other off. Esc or a click elsewhere closes it.
  */
 export default function EffectsMenu() {
   const rain = useRain();
+  const snow = useSnow();
   const crt = useCrt();
   const [open, setOpen] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
@@ -36,6 +38,7 @@ export default function EffectsMenu() {
 
   const effects = [
     { name: "rain", on: rain, toggle: toggleRain, label: "Terminal rain" },
+    { name: "snow", on: snow, toggle: toggleSnow, label: "Snow" },
     { name: "crt", on: crt, toggle: toggleCrt, label: "CRT effect" },
   ];
 

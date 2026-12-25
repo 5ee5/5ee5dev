@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { setRain, useRain } from "@/lib/use-rain";
+import { useRain } from "@/lib/use-rain";
 import { useTheme } from "@/lib/use-theme";
 
 const GLYPHS =
@@ -16,13 +16,6 @@ export default function TerminalRain() {
   const on = useRain();
   const theme = useTheme();
   const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  // Starts off for people who asked for less motion; the toggle still works.
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      setRain(false);
-    }
-  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;

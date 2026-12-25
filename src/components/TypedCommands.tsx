@@ -3,9 +3,12 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { isTyping, triggerPanic } from "@/lib/panic";
+import { startBlizzard, toggleSnow } from "@/lib/use-snow";
 
 type Result = {
   out?: string[];
+  /** Print the Christmas tree. */
+  tree?: boolean;
   /** Path to navigate to. */
   go?: string;
   panic?: string;
@@ -25,7 +28,7 @@ function run(input: string): Result {
   switch (cmd) {
     case "help":
       return {
-        out: ["try: ls, cd <dir>, cat <file>, whoami, pwd, uname, date, echo, clear"],
+        out: ["try: ls, cd <dir>, cat <file>, whoami, pwd, uname, date, echo, snow, tree, clear"],
       };
     case "ls":
       return { out: [LISTING] };
@@ -60,7 +63,17 @@ function run(input: string): Result {
       if (DIRS.includes(file)) return { out: [`cat: ${rest}: Is a directory`] };
       return { out: [`cat: ${rest}: No such file or directory`] };
     }
+    case "snow":
+      return { out: [toggleSnow() ? "snow: let it snow" : "snow: melted"] };
+    case "tree":
+      return { tree: true };
     case "sudo":
+      // Not in `help`: this one is for the curious.
+      if (rest === "snow") {
+        startBlizzard();
+        return { out: ["snow: blizzard warning, hold on to your hat"] };
+      }
+      return { go: "/sudo" };
     case "su":
       return { go: "/sudo" };
     case "rm":
@@ -89,6 +102,47 @@ function run(input: string): Result {
   }
 }
 
+/** Each `o` is a light. */
+const TREE = [
+  "     /o\\",
+  "    /  o\\",
+  "   / o   \\",
+  "  /    o  \\",
+  " /_o_____o_\\",
+  "     |_|",
+];
+const LIGHTS = ["text-swatch-5", "text-swatch-3", "text-accent-text"];
+
+/** The `tree` command's output. Every other light blinks. */
+function ChristmasTree() {
+  let light = 0;
+  return (
+    <>
+      <p className="sr-only">A small Christmas tree with a star on top</p>
+      <div aria-hidden className="whitespace-pre text-muted">
+        <p className="text-foreground glow">{"      *"}</p>
+        {TREE.map((line) => (
+          <p key={line}>
+            {line.split(/(o)/).map((part, i) => {
+              if (part !== "o") return part;
+              const n = light++;
+              return (
+                <span
+                  key={i}
+                  className={`${LIGHTS[n % LIGHTS.length]} ${n % 2 ? "" : "motion-safe:animate-pulse"}`}
+                  style={{ animationDelay: `${n * -0.35}s` }}
+                >
+                  o
+                </span>
+              );
+            })}
+          </p>
+        ))}
+      </div>
+    </>
+  );
+}
+
 const MAX_INPUT = 60;
 /** How long a reply stays up once nothing is being typed. */
 const LINGER_MS = 8000;
@@ -101,7 +155,11 @@ const LINGER_MS = 8000;
 export default function TypedCommands() {
   const router = useRouter();
   const [input, setInput] = useState("");
-  const [last, setLast] = useState<{ cmd: string; out: string[] } | null>(null);
+  const [last, setLast] = useState<{
+    cmd: string;
+    out: string[];
+    tree?: boolean;
+  } | null>(null);
 
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -124,7 +182,9 @@ export default function TypedCommands() {
         const result = run(cmd);
         if (result.panic) triggerPanic(result.panic);
         if (result.go) router.push(result.go);
-        setLast(result.clear ? null : { cmd, out: result.out ?? [] });
+        setLast(
+          result.clear ? null : { cmd, out: result.out ?? [], tree: result.tree }
+        );
       } else if (event.key.length === 1) {
         // A space on its own still scrolls the page or presses a button.
         if (event.key === " " && !input) return;
@@ -154,6 +214,7 @@ export default function TypedCommands() {
           {last.out.map((line, i) => (
             <p key={i}>{line}</p>
           ))}
+          {last.tree && <ChristmasTree />}
         </>
       )}
       <p>
