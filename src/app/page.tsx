@@ -70,7 +70,7 @@ export default function Home() {
           ))}
         </section>
 
-        <section className="card p-6">
+        <section className="card row-span-2 p-6 narrow:row-span-1">
           <h2 className="prompt">$ which toolkit</h2>
           <ToolList />
         </section>
@@ -86,7 +86,11 @@ export default function Home() {
           <div className="flex flex-wrap items-center gap-2.5">
             <FriendButtons imgClassName="[image-rendering:pixelated]" />
           </div>
-          <Webring className="mt-4 border-t border-edge pt-3" />
+        </section>
+
+        <section className="card col-span-2 px-6 py-5 narrow:col-span-1">
+          <h2 className="sr-only">Webrings</h2>
+          <Webring />
         </section>
       </main>
 

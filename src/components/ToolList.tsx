@@ -22,7 +22,7 @@ export default function ToolList() {
   }, [open]);
 
   return (
-    <ul ref={listRef} className="grid gap-2">
+    <ul ref={listRef} className="grid gap-4 narrow:gap-2">
       {tools.map((tool) => {
         const isOpen = open === tool.name;
         return (
