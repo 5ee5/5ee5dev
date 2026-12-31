@@ -40,9 +40,6 @@ export default async function ProjectCard({ project }: { project: Project }) {
         <p className="mb-4 text-[0.95rem] leading-[1.6] text-muted">
           {project.description}
         </p>
-      </div>
-
-      <div>
         <ul className="mb-4 flex flex-wrap gap-[0.4rem]">
           {project.tech.map((tech) => (
             <li key={tech} className="tag">
@@ -55,7 +52,9 @@ export default async function ProjectCard({ project }: { project: Project }) {
             </li>
           )}
         </ul>
+      </div>
 
+      <div>
         {commits && (
           <p className="mb-4 text-[13px] text-muted">
             <span className="text-accent-text">{commits.total}</span> commit
@@ -71,9 +70,10 @@ export default async function ProjectCard({ project }: { project: Project }) {
               href={project.github}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label={`View ${project.title} on GitHub`}
               className="btn-github"
             >
-              <i className="fa-brands fa-github" /> view on github
+              <i className="fa-brands fa-github" /> github
             </a>
           )}
           {project.url && (
@@ -81,9 +81,10 @@ export default async function ProjectCard({ project }: { project: Project }) {
               href={project.url}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label={`${project.title} live site`}
               className="btn-github"
             >
-              <i className="fa-solid fa-globe" /> live site ↗
+              <i className="fa-solid fa-globe" /> live ↗
             </a>
           )}
         </div>
