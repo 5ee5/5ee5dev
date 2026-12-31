@@ -31,11 +31,11 @@ export const projects: Project[] = [
     title: "5ee5.dev",
     description:
       "My personal website: a terminal-themed home for my projects, blog, running log and guestbook.",
-    tech: ["Next.js", "TypeScript", "Tailwind", "Strava API"],
+    tech: ["Next.js", "TypeScript", "Tailwind", "Garmin API"],
     github: "https://github.com/5ee5/5ee5dev",
     highlights: [
       "Next.js App Router with TypeScript and Tailwind v4",
-      "A running page with weekly mileage and races, pulled from the Strava API",
+      "A running page with weekly mileage and races, pulled from the Garmin API",
       "Terminal-style link preview images generated for each page",
       "Six colour themes, plus optional terminal rain and CRT effects",
       "Self-hosted behind a Cloudflare Tunnel, kept running by PM2",

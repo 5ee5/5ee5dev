@@ -9,12 +9,12 @@ import {
   type Race,
   type RunLog,
   type YearLog,
-} from "@/lib/strava";
+} from "@/lib/runs";
 import { formatRelativeTime } from "@/lib/time";
 
 export const metadata: Metadata = {
   title: "Running",
-  description: "Weekly mileage and recent runs by 5ee5, pulled from Strava.",
+  description: "Weekly mileage and recent runs by 5ee5, pulled from Garmin.",
   alternates: { canonical: "/running" },
   openGraph: {
     title: "Running",
@@ -83,7 +83,7 @@ export default async function RunningPage() {
 
         {log ? <RunLogView {...log} /> : (
           <p className="card p-6 text-muted">
-            strava: connection refused. Try again later.
+            garmin: connection refused. Try again later.
           </p>
         )}
       </main>
