@@ -31,6 +31,8 @@ export type YearLog = {
   longest: (Run & { name: string }) | null;
   /** Runs tagged as races, newest first. */
   races: Race[];
+  /** Km per day from January 1, up to today in the current year. */
+  days: number[];
 };
 
 export type RunLog = {
@@ -218,12 +220,21 @@ async function getGarminRuns(until: string): Promise<StoredRun[]> {
   }
 }
 
-const emptyYear = (year: number): YearLog => ({
+/** Days from January 1 to `date`, by the calendar rather than the clock. */
+const dayOfYear = (date: Date) =>
+  (Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) -
+    Date.UTC(date.getFullYear(), 0, 1)) /
+  86400_000;
+
+const emptyYear = (year: number, now: Date): YearLog => ({
   year,
   km: 0,
   runs: 0,
   longest: null,
   races: [],
+  days: Array<number>(
+    dayOfYear(year < now.getFullYear() ? new Date(year, 11, 31) : now) + 1
+  ).fill(0),
 });
 
 function buildRunLog(all: StoredRun[]): RunLog {
@@ -251,10 +262,11 @@ function buildRunLog(all: StoredRun[]): RunLog {
 
     if (local >= start) {
       const year = local.getFullYear();
-      const log = byYear.get(year) ?? emptyYear(year);
+      const log = byYear.get(year) ?? emptyYear(year, now);
       byYear.set(year, log);
       log.km += km;
       log.runs += 1;
+      log.days[dayOfYear(local)] += km;
       if (!log.longest || km > log.longest.km) log.longest = { ...run, name };
       if (race) log.races.push({ name, km, elapsedSeconds, date });
     }
@@ -265,7 +277,7 @@ function buildRunLog(all: StoredRun[]): RunLog {
   for (const { races } of years) {
     races.sort((a, b) => b.date.localeCompare(a.date));
   }
-  if (years.length === 0) years.push(emptyYear(now.getFullYear()));
+  if (years.length === 0) years.push(emptyYear(now.getFullYear(), now));
   return { weeks, runs, years };
 }
 

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "@/components/Header";
+import RunHeatmap from "@/components/RunHeatmap";
 import YearSwitcher from "@/components/YearSwitcher";
 import {
   getRunLog,
@@ -210,13 +211,14 @@ function RunLogView({ weeks, runs, years }: RunLog) {
   );
 }
 
-/** One year's totals and races. */
+/** One year's totals, calendar and races. */
 function YearView({
   year,
   km: total,
   runs,
   longest,
   races,
+  days,
   latestRace,
 }: YearLog & { latestRace?: string }) {
   const bests = seasonBests(races);
@@ -233,6 +235,8 @@ function YearView({
           {longest.name} ({shortDate(longest.date)})
         </p>
       )}
+      <RunHeatmap year={year} days={days} />
+      <h3 className="prompt">$ grep race ~/runs/{year}.log</h3>
       {races.length === 0 ? (
         <p className="text-muted">no races in {year}.</p>
       ) : (
