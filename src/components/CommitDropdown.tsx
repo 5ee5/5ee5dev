@@ -57,11 +57,12 @@ export default function CommitDropdown({
   return (
     <div className="relative" ref={dropdownRef}>
       <button
-        className="cursor-pointer border border-edge bg-transparent px-3 py-1.5 text-sm text-accent-text transition-colors hover:bg-raised hover:text-foreground focus-visible:bg-raised focus-visible:text-foreground"
+        className="cursor-pointer border border-edge bg-transparent px-3 py-1.5 text-sm whitespace-nowrap text-accent-text transition-colors hover:bg-raised hover:text-foreground focus-visible:bg-raised focus-visible:text-foreground max-sm:px-1.5"
+        aria-label="git log -1"
         onClick={() => setIsOpen((prev) => !prev)}
         aria-expanded={isOpen}
       >
-        git log -1 ▾
+        git<span className="max-sm:hidden"> log -1 </span>▾
       </button>
 
       {isOpen && (

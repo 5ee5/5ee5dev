@@ -101,7 +101,7 @@ export default function HireMePage() {
           <h2 id="how" className="prompt mb-0">
             $ man how-it-works
           </h2>
-          <ol className="grid grid-cols-4 gap-5 narrow:grid-cols-2 max-sm:grid-cols-1">
+          <ol className="grid gap-5 sm:grid-cols-2 min-[56.25rem]:grid-cols-4">
             {steps.map((step, i) => (
               <li key={step.title} className="card grid content-start gap-2 p-5">
                 <span

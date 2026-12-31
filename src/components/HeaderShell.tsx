@@ -11,12 +11,12 @@ export default function HeaderShell({
   children?: React.ReactNode;
 }) {
   return (
-    <header className="relative flex items-center justify-between gap-3 border-b border-edge bg-header px-6 py-[0.8rem] text-on-header narrow:px-4">
+    <header className="relative flex flex-wrap items-center justify-between gap-3 border-b border-edge bg-header px-6 py-[0.8rem] text-on-header narrow:px-4 max-sm:gap-x-2">
       <Link href="/" className="font-bold transition-colors hover:text-foreground">
         5ee5<span className="text-muted max-sm:hidden">@gentoo:~$</span>
       </Link>
 
-      <nav aria-label="Main" className="flex items-center gap-4">
+      <nav aria-label="Main" className="flex items-center gap-4 max-sm:gap-1.5 max-sm:text-sm">
         <Link
           href="/projects"
           className="text-accent-text transition-colors hover:text-foreground"

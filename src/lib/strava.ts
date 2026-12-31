@@ -3,6 +3,9 @@ import { unstable_cache } from "next/cache";
 /** How many weeks the chart covers, this week included. */
 export const WEEKS = 12;
 
+/** The first year the page keeps. Move it back to show older ones too. */
+const FIRST_YEAR = 2026;
+
 export type Run = {
   km: number;
   movingSeconds: number;
@@ -18,19 +21,31 @@ export type Race = {
   date: string;
 };
 
+export type YearLog = {
+  year: number;
+  km: number;
+  runs: number;
+  /** Longest run of the year. */
+  longest: (Run & { name: string }) | null;
+  /** Runs tagged as races on Strava, newest first. */
+  races: Race[];
+};
+
 export type RunLog = {
   /** Kilometres per Monday-based week, oldest first; the last is this week. */
   weeks: number[];
   /** Every run in those weeks, newest first. */
   runs: Run[];
-  /** Calendar year the totals below cover. */
-  year: number;
-  ytd: { km: number; runs: number; movingSeconds: number };
-  /** Longest run this year. */
-  longest: (Run & { name: string }) | null;
-  /** Runs tagged as races on Strava this year, newest first. */
-  races: Race[];
+  /**
+   * Calendar years since FIRST_YEAR, newest first. A year is listed once it has
+   * a run, so the last one stays up through the first days of January. Never
+   * empty: with no runs at all, it holds the current year at zero.
+   */
+  years: YearLog[];
 };
+
+/** "1 run", "257 runs". */
+export const runCount = (n: number) => `${n} run${n === 1 ? "" : "s"}`;
 
 type Activity = {
   sport_type?: string;
@@ -111,9 +126,12 @@ async function getAccessToken(): Promise<string> {
   return data.access_token;
 }
 
-/** Strava's page cap; a year of everything (walks and rides too) is a few. */
+/**
+ * Strava's page cap. MAX_PAGES only stops a runaway loop: with `after`, pages
+ * come oldest first, so hitting it would lose the newest runs.
+ */
 const PAGE_SIZE = 200;
-const MAX_PAGES = 10;
+const MAX_PAGES = 50;
 
 async function fetchActivities(token: string, after: Date): Promise<Activity[]> {
   const all: Activity[] = [];
@@ -134,23 +152,26 @@ async function fetchActivities(token: string, after: Date): Promise<Activity[]> 
   return all;
 }
 
+const emptyYear = (year: number): YearLog => ({
+  year,
+  km: 0,
+  runs: 0,
+  longest: null,
+  races: [],
+});
+
 async function fetchRunLog(): Promise<RunLog> {
   const token = await getAccessToken();
   const now = new Date();
-  const year = now.getFullYear();
-  const yearStart = new Date(year, 0, 1);
+  const start = new Date(FIRST_YEAR, 0, 1);
   const firstWeek = weekStart(now);
   firstWeek.setDate(firstWeek.getDate() - 7 * (WEEKS - 1));
 
-  // Early in the year the chart reaches back past January 1.
-  const after = firstWeek < yearStart ? firstWeek : yearStart;
-  const data = await fetchActivities(token, after);
+  const data = await fetchActivities(token, firstWeek < start ? firstWeek : start);
 
   const weeks = Array<number>(WEEKS).fill(0);
   const runs: Run[] = [];
-  const ytd = { km: 0, runs: 0, movingSeconds: 0 };
-  let longest: RunLog["longest"] = null;
-  const races: Race[] = [];
+  const byYear = new Map<number, YearLog>();
 
   const candidates = data.filter(
     (a) =>
@@ -180,15 +201,17 @@ async function fetchRunLog(): Promise<RunLog> {
       runs.push(run);
     }
 
-    if (local >= yearStart) {
-      ytd.km += km;
-      ytd.runs += 1;
-      ytd.movingSeconds += run.movingSeconds;
-      if (!longest || km > longest.km) {
-        longest = { ...run, name: a.name ?? "Run" };
+    if (local >= start) {
+      const year = local.getFullYear();
+      const log = byYear.get(year) ?? emptyYear(year);
+      byYear.set(year, log);
+      log.km += km;
+      log.runs += 1;
+      if (!log.longest || km > log.longest.km) {
+        log.longest = { ...run, name: a.name ?? "Run" };
       }
       if (a.workout_type === 1) {
-        races.push({
+        log.races.push({
           name: a.name ?? "Race",
           km,
           elapsedSeconds: a.elapsed_time ?? run.movingSeconds,
@@ -199,8 +222,12 @@ async function fetchRunLog(): Promise<RunLog> {
   }
 
   runs.sort((a, b) => b.date.localeCompare(a.date));
-  races.sort((a, b) => b.date.localeCompare(a.date));
-  return { weeks, runs, year, ytd, longest, races };
+  const years = [...byYear.values()].sort((a, b) => b.year - a.year);
+  for (const { races } of years) {
+    races.sort((a, b) => b.date.localeCompare(a.date));
+  }
+  if (years.length === 0) years.push(emptyYear(now.getFullYear()));
+  return { weeks, runs, years };
 }
 
 const cachedRunLog = unstable_cache(fetchRunLog, ["strava-run-log"], {

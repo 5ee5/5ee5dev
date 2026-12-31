@@ -1,7 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import Header from "@/components/Header";
-import { getRunLog, WEEKS, type RunLog } from "@/lib/strava";
+import YearSwitcher from "@/components/YearSwitcher";
+import {
+  getRunLog,
+  runCount,
+  WEEKS,
+  type Race,
+  type RunLog,
+  type YearLog,
+} from "@/lib/strava";
 import { formatRelativeTime } from "@/lib/time";
 
 export const metadata: Metadata = {
@@ -90,8 +98,8 @@ const distanceClass = (distance: number) => Math.round(distance);
  * Dates of the races that were the fastest of the year at their distance.
  * A distance raced only once has nothing to beat, so it gets no tag.
  */
-function seasonBests(races: RunLog["races"]): Set<string> {
-  const byDistance = new Map<number, RunLog["races"]>();
+function seasonBests(races: Race[]): Set<string> {
+  const byDistance = new Map<number, Race[]>();
   for (const race of races) {
     const key = distanceClass(race.km);
     byDistance.set(key, [...(byDistance.get(key) ?? []), race]);
@@ -106,8 +114,10 @@ function seasonBests(races: RunLog["races"]): Set<string> {
   return best;
 }
 
-function RunLogView({ weeks, runs, year, ytd, longest, races }: RunLog) {
-  const bests = seasonBests(races);
+function RunLogView({ weeks, runs, years }: RunLog) {
+  const latest = years[0];
+  // Years and races are both newest first.
+  const latestRace = years.flatMap((y) => y.races)[0]?.date;
   const total = weeks.reduce((a, b) => a + b, 0);
   const totalSeconds = runs.reduce((a, r) => a + r.movingSeconds, 0);
   const totalKm = runs.reduce((a, r) => a + r.km, 0);
@@ -115,12 +125,12 @@ function RunLogView({ weeks, runs, year, ytd, longest, races }: RunLog) {
 
   return (
     <>
-      <dl className="grid grid-cols-4 gap-5 narrow:grid-cols-2 max-sm:grid-cols-1">
+      <dl className="grid gap-5 sm:grid-cols-2 min-[56.25rem]:grid-cols-4">
         <Stat label="this week" value={km(weeks[WEEKS - 1])} unit="km" />
         <Stat label={`last ${WEEKS} weeks`} value={km(total)} unit="km" />
         <Stat
-          label={`${year} · ${ytd.runs} runs`}
-          value={String(Math.round(ytd.km))}
+          label={`${latest.year} · ${runCount(latest.runs)}`}
+          value={String(Math.round(latest.km))}
           unit="km"
         />
         <Stat
@@ -130,15 +140,15 @@ function RunLogView({ weeks, runs, year, ytd, longest, races }: RunLog) {
         />
       </dl>
 
-      <section className="card p-6">
+      <section className="card min-w-0 p-6 max-sm:p-4">
         <h2 className="prompt">$ runstat --weekly</h2>
         <div
           role="img"
           aria-label={`Kilometres per week, oldest first: ${weeks.map(km).join(", ")}`}
-          className="flex h-40 items-end gap-2"
+          className="flex h-40 items-end gap-2 max-sm:gap-1"
         >
           {weeks.map((w, i) => (
-            <div key={i} className="group flex h-full flex-1 flex-col justify-end">
+            <div key={i} className="group flex h-full min-w-0 flex-1 flex-col justify-end">
               <span className="mb-1 text-center text-[12px] text-muted opacity-0 transition-opacity group-hover:opacity-100">
                 {km(w)}
               </span>
@@ -162,69 +172,19 @@ function RunLogView({ weeks, runs, year, ytd, longest, races }: RunLog) {
         </div>
       </section>
 
-      <section className="card p-6">
-        <h2 className="prompt">$ grep race ~/runs.log</h2>
-        {longest && (
-          <p className="mb-4 text-muted">
-            longest this year:{" "}
-            <span className="text-accent-text">{km(longest.km)} km</span>,{" "}
-            {longest.name} ({shortDate(longest.date)})
-          </p>
-        )}
-        {races.length === 0 ? (
-          <p className="text-muted">no races in {year} yet.</p>
-        ) : (
-          <table className="w-full text-left">
-            <thead className="text-muted">
-              <tr>
-                <th className="pb-2 font-normal">date</th>
-                <th className="pb-2 font-normal">race</th>
-                <th className="pb-2 font-normal">dist</th>
-                <th className="pb-2 font-normal">time</th>
-              </tr>
-            </thead>
-            <tbody>
-              {races.map((r, i) => (
-                <tr key={r.date} className="border-t border-edge">
-                  <td className="py-2 pr-4 whitespace-nowrap text-muted">
-                    {shortDate(r.date)}
-                  </td>
-                  <td className="py-2 pr-4">
-                    {r.name}
-                    {/* Races are newest first, so the flag marks the latest. */}
-                    {i === 0 && (
-                      <span className="ml-2" title="latest race" aria-hidden>
-                        🏁
-                      </span>
-                    )}
-                    {bests.has(r.date) && (
-                      <span
-                        className="tag ml-2 px-1.5 py-0.5 text-accent-text"
-                        title={`fastest ${distanceClass(r.km)} km of ${year}`}
-                      >
-                        SB
-                      </span>
-                    )}
-                  </td>
-                  <td className="py-2 pr-4 whitespace-nowrap text-accent-text">
-                    {km(r.km)} km
-                  </td>
-                  <td className="py-2 whitespace-nowrap">
-                    {clock(r.elapsedSeconds)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        )}
-      </section>
+      <YearSwitcher
+        years={years.map((y) => ({
+          year: y.year,
+          content: <YearView {...y} latestRace={latestRace} />,
+        }))}
+      />
 
-      <section className="card p-6">
+      <section className="card p-6 max-sm:p-4">
         <h2 className="prompt">$ ls -t ~/runs | head -{RECENT}</h2>
         {runs.length === 0 ? (
           <p className="text-muted">no runs in {WEEKS} weeks.</p>
         ) : (
-          <table className="w-full text-left">
+          <table className="w-full text-left max-sm:text-[13px]">
             <thead className="text-muted">
               <tr>
                 <th className="pb-2 font-normal">when</th>
@@ -236,9 +196,9 @@ function RunLogView({ weeks, runs, year, ytd, longest, races }: RunLog) {
             <tbody>
               {runs.slice(0, RECENT).map((r) => (
                 <tr key={r.date} className="border-t border-edge">
-                  <td className="py-2 text-muted">{formatRelativeTime(r.date)}</td>
-                  <td className="py-2 text-accent-text">{km(r.km)} km</td>
-                  <td className="py-2">{clock(r.movingSeconds)}</td>
+                  <td className="py-2 pr-2 text-muted">{formatRelativeTime(r.date)}</td>
+                  <td className="py-2 pr-2 text-accent-text">{km(r.km)} km</td>
+                  <td className="py-2 pr-2">{clock(r.movingSeconds)}</td>
                   <td className="py-2">{pace(r.movingSeconds, r.km)}</td>
                 </tr>
               ))}
@@ -246,6 +206,78 @@ function RunLogView({ weeks, runs, year, ytd, longest, races }: RunLog) {
           </table>
         )}
       </section>
+    </>
+  );
+}
+
+/** One year's totals and races. */
+function YearView({
+  year,
+  km: total,
+  runs,
+  longest,
+  races,
+  latestRace,
+}: YearLog & { latestRace?: string }) {
+  const bests = seasonBests(races);
+
+  return (
+    <>
+      <p className={longest ? "text-muted" : "mb-4 text-muted"}>
+        total: <span className="text-accent-text">{Math.round(total)} km</span>,{" "}
+        {runCount(runs)}
+      </p>
+      {longest && (
+        <p className="mb-4 text-muted">
+          longest: <span className="text-accent-text">{km(longest.km)} km</span>,{" "}
+          {longest.name} ({shortDate(longest.date)})
+        </p>
+      )}
+      {races.length === 0 ? (
+        <p className="text-muted">no races in {year}.</p>
+      ) : (
+        <table className="w-full text-left max-sm:text-[13px]">
+          <thead className="text-muted">
+            <tr>
+              <th className="pb-2 font-normal">date</th>
+              <th className="pb-2 font-normal">race</th>
+              <th className="pb-2 font-normal">dist</th>
+              <th className="pb-2 font-normal">time</th>
+            </tr>
+          </thead>
+          <tbody>
+            {races.map((r) => (
+              <tr key={r.date} className="border-t border-edge">
+                <td className="py-2 pr-4 max-sm:pr-2 whitespace-nowrap text-muted">
+                  {shortDate(r.date)}
+                </td>
+                <td className="py-2 pr-4 wrap-anywhere max-sm:pr-2">
+                  {r.name}
+                  {r.date === latestRace && (
+                    <span className="ml-2" title="latest race" aria-hidden>
+                      🏁
+                    </span>
+                  )}
+                  {bests.has(r.date) && (
+                    <span
+                      className="tag ml-2 px-1.5 py-0.5 text-accent-text"
+                      title={`fastest ${distanceClass(r.km)} km of ${year}`}
+                    >
+                      SB
+                    </span>
+                  )}
+                </td>
+                <td className="py-2 pr-4 max-sm:pr-2 whitespace-nowrap text-accent-text">
+                  {km(r.km)} km
+                </td>
+                <td className="py-2 whitespace-nowrap">
+                  {clock(r.elapsedSeconds)}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
     </>
   );
 }
