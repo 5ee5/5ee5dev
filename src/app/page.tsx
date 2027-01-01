@@ -88,8 +88,8 @@ export default function Home() {
           </div>
         </section>
 
-        <section className="card col-span-2 px-6 py-5 narrow:col-span-1">
-          <h2 className="sr-only">Webrings</h2>
+        <section className="card col-span-2 px-6 pt-6 pb-5 narrow:col-span-1">
+          <h2 className="prompt">$ traceroute webrings</h2>
           <Webring />
         </section>
       </main>
